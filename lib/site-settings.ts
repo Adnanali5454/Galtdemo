@@ -50,6 +50,8 @@ const KEYS = [
   "ai_model",
   "ai_system_prompt",
   "ai_welcome_message",
+  "ai_base_url",
+  "ai_api_key_env",
 ] as const
 
 export type SettingKey = (typeof KEYS)[number]

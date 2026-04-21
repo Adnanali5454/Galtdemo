@@ -1,4 +1,5 @@
 import { streamText, convertToModelMessages, tool } from "ai"
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import { z } from "zod"
 import { createClient } from "@/lib/supabase/server"
 import { getSiteSettings, formatAddress } from "@/lib/site-settings"
@@ -49,7 +50,24 @@ export async function POST(req: Request) {
 
   const { messages } = await req.json()
 
-  const model = settings.ai_model || "openai/gpt-4o-mini"
+  const modelName = settings.ai_model || "openai/gpt-4o-mini"
+  const baseUrl = settings.ai_base_url?.trim() || ""
+  // API key source is an env var name set by the admin (keeps secrets off the DB).
+  // Defaults to OLLAMA_API_KEY for easy local dev (empty means no auth header).
+  const apiKeyEnv = settings.ai_api_key_env?.trim() || ""
+  const apiKey = apiKeyEnv ? process.env[apiKeyEnv] : undefined
+
+  // If the admin configured a custom base URL (Ollama, Groq, LM Studio, vLLM,
+  // Together, etc.), route through openai-compatible. Otherwise fall back to
+  // the AI SDK's default provider-prefix syntax (openai/..., anthropic/..., etc.)
+  const model = baseUrl
+    ? createOpenAICompatible({
+        name: "local",
+        baseURL: baseUrl.replace(/\/$/, ""),
+        apiKey,
+      })(modelName)
+    : modelName
+
   const template = settings.ai_system_prompt?.trim() || DEFAULT_SYSTEM_PROMPT
 
   const system = renderPrompt(template, {

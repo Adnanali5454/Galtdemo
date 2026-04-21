@@ -70,6 +70,8 @@ type Settings = {
   ai_model: string
   ai_system_prompt: string
   ai_welcome_message: string
+  ai_base_url: string
+  ai_api_key_env: string
 }
 
 const DEFAULTS: Settings = {
@@ -111,6 +113,8 @@ const DEFAULTS: Settings = {
   ai_model: "openai/gpt-4o-mini",
   ai_system_prompt: "",
   ai_welcome_message: "",
+  ai_base_url: "",
+  ai_api_key_env: "",
 }
 
 export default function AdminSettingsPage() {
@@ -374,12 +378,32 @@ export default function AdminSettingsPage() {
         </Labeled>
         <Labeled
           label="Model"
-          hint="Provider-prefixed model string. Examples: openai/gpt-4o-mini, openai/gpt-4o, anthropic/claude-haiku-4-5. Requires the matching API key env var."
+          hint="For cloud providers use a provider-prefix string (openai/gpt-4o-mini, anthropic/claude-haiku-4-5). For a local LLM or OpenAI-compatible gateway, use the model ID only (e.g. llama3.1:8b, qwen2.5:7b, llama-3.1-70b-versatile)."
         >
           <Input
             value={settings.ai_model}
             onChange={(e) => update("ai_model", e.target.value)}
             placeholder="openai/gpt-4o-mini"
+          />
+        </Labeled>
+        <Labeled
+          label="Base URL (optional)"
+          hint='Set to the /v1 endpoint of any OpenAI-compatible server — Ollama ("http://localhost:11434/v1"), Groq ("https://api.groq.com/openai/v1"), LM Studio, vLLM, Together, etc. Leave blank to use the cloud provider specified by the model prefix.'
+        >
+          <Input
+            value={settings.ai_base_url}
+            onChange={(e) => update("ai_base_url", e.target.value)}
+            placeholder="http://localhost:11434/v1"
+          />
+        </Labeled>
+        <Labeled
+          label="API key env var (optional)"
+          hint="Name of the env var that holds the bearer token for the base URL (e.g. GROQ_API_KEY, TOGETHER_API_KEY). Leave blank for Ollama / unauthenticated local servers."
+        >
+          <Input
+            value={settings.ai_api_key_env}
+            onChange={(e) => update("ai_api_key_env", e.target.value)}
+            placeholder="GROQ_API_KEY"
           />
         </Labeled>
         <Labeled
