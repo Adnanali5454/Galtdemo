@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next"
 import { Inter, Playfair_Display, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { getSiteSettings } from "@/lib/site-settings"
+import { ThemeStyle } from "@/components/theme-style"
 import "./globals.css"
 
 const inter = Inter({
@@ -92,6 +93,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${geistMono.variable}`}>
+      <head>
+        <ThemeStyle />
+      </head>
       <body className="antialiased" style={{ fontFamily: "Inter, system-ui, sans-serif" }}>
         {children}
         <Analytics />

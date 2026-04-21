@@ -2,114 +2,150 @@
 
 import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
-import { Loader2, Save } from "lucide-react"
+import { Loader2, Save, Paintbrush, Type, Building2, Phone, Share2, CreditCard, Palette } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { ImageUpload } from "@/components/admin/image-upload"
 import { toast } from "sonner"
 
-interface SiteSettings {
+// All settings keys this page manages. Keys mirror site_settings rows.
+// Values are stored as JSONB (strings/numbers in our case).
+type Settings = {
+  // General
   hotel_name: string
   tagline: string
-  description: string
-  address: string
-  city: string
-  state: string
-  zip: string
+  property_description: string
+  room_count: string
+  // Address
+  address_line1: string
+  address_city: string
+  address_state: string
+  address_zip: string
+  map_url: string
+  // Contact
   phone: string
   email: string
+  // Booking
   booking_url: string
-  synexis_property_id: string
-  facebook_url: string
-  instagram_url: string
-  twitter_url: string
-  linkedin_url: string
-  youtube_url: string
+  synexis_chain_id: string
+  synexis_hotel_id: string
+  gift_cards_url: string
+  // Social
+  social_facebook: string
+  social_instagram: string
+  social_twitter: string
+  social_youtube: string
+  social_pinterest: string
+  // Branding
   logo_url: string
   favicon_url: string
   og_image_url: string
+  // Theme — color overrides (empty = use default)
+  theme_primary: string
+  theme_secondary: string
+  theme_background: string
+  theme_foreground: string
+  theme_accent: string
+  theme_gold: string
+  theme_navy: string
+  theme_cream: string
+  // Typography
+  theme_font_sans: string
+  theme_font_serif: string
+  theme_radius: string
 }
 
-const defaultSettings: SiteSettings = {
-  hotel_name: "The Galt House",
-  tagline: "Louisville's Only Waterfront Hotel",
-  description: "Experience legendary Louisville hospitality at The Galt House, Kentucky's largest hotel with stunning Ohio River views.",
-  address: "140 N. Fourth Street",
-  city: "Louisville",
-  state: "KY",
-  zip: "40202",
-  phone: "(502) 589-5200",
-  email: "info@galthouse.com",
+const DEFAULTS: Settings = {
+  hotel_name: "",
+  tagline: "",
+  property_description: "",
+  room_count: "",
+  address_line1: "",
+  address_city: "",
+  address_state: "",
+  address_zip: "",
+  map_url: "",
+  phone: "",
+  email: "",
   booking_url: "",
-  synexis_property_id: "",
-  facebook_url: "",
-  instagram_url: "",
-  twitter_url: "",
-  linkedin_url: "",
-  youtube_url: "",
+  synexis_chain_id: "",
+  synexis_hotel_id: "",
+  gift_cards_url: "",
+  social_facebook: "",
+  social_instagram: "",
+  social_twitter: "",
+  social_youtube: "",
+  social_pinterest: "",
   logo_url: "",
   favicon_url: "",
   og_image_url: "",
+  theme_primary: "",
+  theme_secondary: "",
+  theme_background: "",
+  theme_foreground: "",
+  theme_accent: "",
+  theme_gold: "",
+  theme_navy: "",
+  theme_cream: "",
+  theme_font_sans: "",
+  theme_font_serif: "",
+  theme_radius: "",
 }
 
 export default function AdminSettingsPage() {
-  const [settings, setSettings] = useState<SiteSettings>(defaultSettings)
-  const [isLoading, setIsLoading] = useState(true)
-  const [isSaving, setIsSaving] = useState(false)
+  const [settings, setSettings] = useState<Settings>(DEFAULTS)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    loadSettings()
+    ;(async () => {
+      try {
+        const supabase = createClient()
+        const { data } = await supabase.from("site_settings").select("key, value")
+        if (data) {
+          const merged = { ...DEFAULTS }
+          for (const row of data) {
+            if (row.key in merged) {
+              const v = row.value
+              merged[row.key as keyof Settings] =
+                v == null ? "" : typeof v === "string" ? v : String(v)
+            }
+          }
+          setSettings(merged)
+        }
+      } finally {
+        setLoading(false)
+      }
+    })()
   }, [])
 
-  const loadSettings = async () => {
+  function update<K extends keyof Settings>(key: K, value: Settings[K]) {
+    setSettings((prev) => ({ ...prev, [key]: value }))
+  }
+
+  async function save() {
+    setSaving(true)
     try {
       const supabase = createClient()
-      const { data } = await supabase
+      const rows = Object.entries(settings)
+        .filter(([, v]) => v !== undefined && v !== null)
+        .map(([key, value]) => ({ key, value, updated_at: new Date().toISOString() }))
+
+      const { error } = await supabase
         .from("site_settings")
-        .select("key, value")
-
-      if (data) {
-        const loadedSettings = { ...defaultSettings }
-        data.forEach((item) => {
-          if (item.key in loadedSettings) {
-            (loadedSettings as Record<string, unknown>)[item.key] = item.value
-          }
-        })
-        setSettings(loadedSettings)
-      }
-    } catch (error) {
-      console.error("Failed to load settings:", error)
+        .upsert(rows, { onConflict: "key" })
+      if (error) throw error
+      toast.success("Settings saved — refresh the public site to see changes.")
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to save"
+      toast.error(msg)
     } finally {
-      setIsLoading(false)
+      setSaving(false)
     }
   }
 
-  const handleSave = async () => {
-    setIsSaving(true)
-    try {
-      const supabase = createClient()
-      
-      // Upsert each setting
-      for (const [key, value] of Object.entries(settings)) {
-        const { error } = await supabase
-          .from("site_settings")
-          .upsert(
-            { key, value, updated_at: new Date().toISOString() },
-            { onConflict: "key" }
-          )
-        if (error) throw error
-      }
-
-      toast.success("Settings saved successfully")
-    } catch (error) {
-      toast.error("Failed to save settings")
-      console.error(error)
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -118,247 +154,258 @@ export default function AdminSettingsPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 max-w-5xl">
+      <div className="flex items-center justify-between sticky top-0 z-20 bg-background/95 backdrop-blur py-2">
         <div>
           <h1 className="text-2xl font-serif text-foreground">Site Settings</h1>
-          <p className="text-muted-foreground">Configure your website settings and branding</p>
+          <p className="text-muted-foreground">Global site configuration, branding, and theme.</p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving} className="gap-2">
-          {isSaving ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4" />
-              Save Changes
-            </>
-          )}
+        <Button onClick={save} disabled={saving} className="gap-2">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          {saving ? "Saving…" : "Save all"}
         </Button>
       </div>
 
-      {/* General Info */}
-      <div className="bg-card border border-border rounded-xl p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-foreground">General Information</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Hotel Name</label>
-            <Input
-              value={settings.hotel_name}
-              onChange={(e) => setSettings({ ...settings, hotel_name: e.target.value })}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Tagline</label>
-            <Input
-              value={settings.tagline}
-              onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">Description</label>
+      <Section title="General" icon={Building2}>
+        <Row>
+          <Labeled label="Hotel name">
+            <Input value={settings.hotel_name} onChange={(e) => update("hotel_name", e.target.value)} />
+          </Labeled>
+          <Labeled label="Tagline">
+            <Input value={settings.tagline} onChange={(e) => update("tagline", e.target.value)} />
+          </Labeled>
+        </Row>
+        <Labeled label="Property description (SEO + hero)">
           <Textarea
-            value={settings.description}
-            onChange={(e) => setSettings({ ...settings, description: e.target.value })}
             rows={3}
+            value={settings.property_description}
+            onChange={(e) => update("property_description", e.target.value)}
           />
-        </div>
-      </div>
-
-      {/* Contact Info */}
-      <div className="bg-card border border-border rounded-xl p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-foreground">Contact Information</h2>
-        
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground">Address</label>
+        </Labeled>
+        <Labeled label="Room count" hint="Displayed on the homepage stats bar.">
           <Input
-            value={settings.address}
-            onChange={(e) => setSettings({ ...settings, address: e.target.value })}
+            type="number"
+            value={settings.room_count}
+            onChange={(e) => update("room_count", e.target.value)}
           />
-        </div>
+        </Labeled>
+      </Section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">City</label>
-            <Input
-              value={settings.city}
-              onChange={(e) => setSettings({ ...settings, city: e.target.value })}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">State</label>
-            <Input
-              value={settings.state}
-              onChange={(e) => setSettings({ ...settings, state: e.target.value })}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">ZIP Code</label>
-            <Input
-              value={settings.zip}
-              onChange={(e) => setSettings({ ...settings, zip: e.target.value })}
-            />
-          </div>
+      <Section title="Contact & Address" icon={Phone}>
+        <Labeled label="Street address">
+          <Input value={settings.address_line1} onChange={(e) => update("address_line1", e.target.value)} />
+        </Labeled>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Labeled label="City">
+            <Input value={settings.address_city} onChange={(e) => update("address_city", e.target.value)} />
+          </Labeled>
+          <Labeled label="State">
+            <Input value={settings.address_state} onChange={(e) => update("address_state", e.target.value)} />
+          </Labeled>
+          <Labeled label="ZIP">
+            <Input value={settings.address_zip} onChange={(e) => update("address_zip", e.target.value)} />
+          </Labeled>
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Phone</label>
-            <Input
-              value={settings.phone}
-              onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Email</label>
+        <Row>
+          <Labeled label="Phone">
+            <Input value={settings.phone} onChange={(e) => update("phone", e.target.value)} />
+          </Labeled>
+          <Labeled label="Email">
             <Input
               type="email"
               value={settings.email}
-              onChange={(e) => setSettings({ ...settings, email: e.target.value })}
+              onChange={(e) => update("email", e.target.value)}
             />
-          </div>
-        </div>
-      </div>
+          </Labeled>
+        </Row>
+        <Labeled label="Map URL" hint="Google Maps or custom map link.">
+          <Input value={settings.map_url} onChange={(e) => update("map_url", e.target.value)} />
+        </Labeled>
+      </Section>
 
-      {/* Booking Integration */}
-      <div className="bg-card border border-border rounded-xl p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-foreground">Booking Integration</h2>
-        <p className="text-sm text-muted-foreground">Configure your Synexis booking system integration</p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Booking URL</label>
+      <Section title="Booking & Commerce" icon={CreditCard}>
+        <Labeled label="Booking URL (Synxis)">
+          <Input value={settings.booking_url} onChange={(e) => update("booking_url", e.target.value)} />
+        </Labeled>
+        <Row>
+          <Labeled label="Synxis chain ID">
             <Input
-              value={settings.booking_url}
-              onChange={(e) => setSettings({ ...settings, booking_url: e.target.value })}
-              placeholder="https://booking.synexis.com/..."
+              value={settings.synexis_chain_id}
+              onChange={(e) => update("synexis_chain_id", e.target.value)}
             />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Synexis Property ID</label>
+          </Labeled>
+          <Labeled label="Synxis hotel ID">
             <Input
-              value={settings.synexis_property_id}
-              onChange={(e) => setSettings({ ...settings, synexis_property_id: e.target.value })}
-              placeholder="PROP-12345"
+              value={settings.synexis_hotel_id}
+              onChange={(e) => update("synexis_hotel_id", e.target.value)}
             />
-          </div>
-        </div>
-      </div>
+          </Labeled>
+        </Row>
+        <Labeled label="Gift cards URL">
+          <Input
+            value={settings.gift_cards_url}
+            onChange={(e) => update("gift_cards_url", e.target.value)}
+          />
+        </Labeled>
+      </Section>
 
-      {/* Social Media */}
-      <div className="bg-card border border-border rounded-xl p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-foreground">Social Media</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Facebook</label>
-            <Input
-              value={settings.facebook_url}
-              onChange={(e) => setSettings({ ...settings, facebook_url: e.target.value })}
-              placeholder="https://facebook.com/..."
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Instagram</label>
-            <Input
-              value={settings.instagram_url}
-              onChange={(e) => setSettings({ ...settings, instagram_url: e.target.value })}
-              placeholder="https://instagram.com/..."
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Twitter / X</label>
-            <Input
-              value={settings.twitter_url}
-              onChange={(e) => setSettings({ ...settings, twitter_url: e.target.value })}
-              placeholder="https://twitter.com/..."
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">LinkedIn</label>
-            <Input
-              value={settings.linkedin_url}
-              onChange={(e) => setSettings({ ...settings, linkedin_url: e.target.value })}
-              placeholder="https://linkedin.com/company/..."
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">YouTube</label>
-            <Input
-              value={settings.youtube_url}
-              onChange={(e) => setSettings({ ...settings, youtube_url: e.target.value })}
-              placeholder="https://youtube.com/..."
-            />
-          </div>
+      <Section title="Social media" icon={Share2}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Labeled label="Facebook">
+            <Input value={settings.social_facebook} onChange={(e) => update("social_facebook", e.target.value)} />
+          </Labeled>
+          <Labeled label="Instagram">
+            <Input value={settings.social_instagram} onChange={(e) => update("social_instagram", e.target.value)} />
+          </Labeled>
+          <Labeled label="Twitter / X">
+            <Input value={settings.social_twitter} onChange={(e) => update("social_twitter", e.target.value)} />
+          </Labeled>
+          <Labeled label="YouTube">
+            <Input value={settings.social_youtube} onChange={(e) => update("social_youtube", e.target.value)} />
+          </Labeled>
+          <Labeled label="Pinterest">
+            <Input value={settings.social_pinterest} onChange={(e) => update("social_pinterest", e.target.value)} />
+          </Labeled>
         </div>
-      </div>
+      </Section>
 
-      {/* Branding */}
-      <div className="bg-card border border-border rounded-xl p-6 space-y-6">
-        <h2 className="text-lg font-semibold text-foreground">Branding</h2>
-        
-        <div className="grid grid-cols-1 gap-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Logo URL</label>
-            <Input
-              value={settings.logo_url}
-              onChange={(e) => setSettings({ ...settings, logo_url: e.target.value })}
-              placeholder="https://example.com/logo.png"
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Favicon URL</label>
-            <Input
-              value={settings.favicon_url}
-              onChange={(e) => setSettings({ ...settings, favicon_url: e.target.value })}
-              placeholder="https://example.com/favicon.ico"
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Open Graph Image URL</label>
-            <Input
-              value={settings.og_image_url}
-              onChange={(e) => setSettings({ ...settings, og_image_url: e.target.value })}
-              placeholder="https://example.com/og-image.jpg"
-            />
-            <p className="text-xs text-muted-foreground">
-              Image displayed when sharing on social media (recommended: 1200x630px)
-            </p>
-          </div>
+      <Section title="Branding" icon={Paintbrush}>
+        <Labeled label="Logo">
+          <ImageUpload value={settings.logo_url} onChange={(v) => update("logo_url", v)} />
+        </Labeled>
+        <Labeled label="Favicon" hint="ICO or PNG. Used as the browser tab icon.">
+          <ImageUpload value={settings.favicon_url} onChange={(v) => update("favicon_url", v)} />
+        </Labeled>
+        <Labeled label="Open Graph image" hint="1200×630 recommended. Used on social shares.">
+          <ImageUpload value={settings.og_image_url} onChange={(v) => update("og_image_url", v)} />
+        </Labeled>
+      </Section>
+
+      <Section title="Theme colors" icon={Palette}>
+        <p className="text-xs text-muted-foreground">
+          Leave a field blank to use the default. Changes apply immediately on save.
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <ColorField label="Primary" value={settings.theme_primary} onChange={(v) => update("theme_primary", v)} defaultHex="#C9A961" />
+          <ColorField label="Secondary" value={settings.theme_secondary} onChange={(v) => update("theme_secondary", v)} defaultHex="#1A1F2E" />
+          <ColorField label="Background" value={settings.theme_background} onChange={(v) => update("theme_background", v)} defaultHex="#FFFFFF" />
+          <ColorField label="Foreground" value={settings.theme_foreground} onChange={(v) => update("theme_foreground", v)} defaultHex="#1A1F2E" />
+          <ColorField label="Accent" value={settings.theme_accent} onChange={(v) => update("theme_accent", v)} defaultHex="#F5F0E6" />
+          <ColorField label="Gold" value={settings.theme_gold} onChange={(v) => update("theme_gold", v)} defaultHex="#C9A961" />
+          <ColorField label="Navy" value={settings.theme_navy} onChange={(v) => update("theme_navy", v)} defaultHex="#1A1F2E" />
+          <ColorField label="Cream" value={settings.theme_cream} onChange={(v) => update("theme_cream", v)} defaultHex="#FAF8F5" />
         </div>
-      </div>
+      </Section>
 
-      {/* Save Button at Bottom */}
+      <Section title="Typography" icon={Type}>
+        <Row>
+          <Labeled label="Body font (sans-serif)" hint="Google Fonts name, e.g. Inter, Lato, DM Sans.">
+            <Input
+              value={settings.theme_font_sans}
+              onChange={(e) => update("theme_font_sans", e.target.value)}
+              placeholder="Inter"
+            />
+          </Labeled>
+          <Labeled label="Heading font (serif)" hint="Google Fonts name, e.g. Playfair Display, Cormorant, Lora.">
+            <Input
+              value={settings.theme_font_serif}
+              onChange={(e) => update("theme_font_serif", e.target.value)}
+              placeholder="Playfair Display"
+            />
+          </Labeled>
+        </Row>
+        <Labeled label="Border radius (rem)" hint="Controls rounded corners globally. Default 0.5.">
+          <Input
+            type="number"
+            step="0.125"
+            value={settings.theme_radius}
+            onChange={(e) => update("theme_radius", e.target.value)}
+            placeholder="0.5"
+          />
+        </Labeled>
+      </Section>
+
       <div className="flex justify-end pt-4">
-        <Button onClick={handleSave} disabled={isSaving} className="gap-2">
-          {isSaving ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            <>
-              <Save className="h-4 w-4" />
-              Save All Changes
-            </>
-          )}
+        <Button onClick={save} disabled={saving} className="gap-2">
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Save all
         </Button>
+      </div>
+    </div>
+  )
+}
+
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string
+  icon: React.ComponentType<{ className?: string }>
+  children: React.ReactNode
+}) {
+  return (
+    <div className="bg-card border border-border rounded-xl p-6 space-y-4">
+      <div className="flex items-center gap-2">
+        <Icon className="h-4 w-4 text-primary" />
+        <h2 className="text-base font-semibold text-foreground">{title}</h2>
+      </div>
+      <div className="space-y-4">{children}</div>
+    </div>
+  )
+}
+
+function Row({ children }: { children: React.ReactNode }) {
+  return <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{children}</div>
+}
+
+function Labeled({
+  label,
+  hint,
+  children,
+}: {
+  label: string
+  hint?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div>
+      <label className="text-sm font-medium text-foreground block mb-1">{label}</label>
+      {children}
+      {hint ? <p className="text-xs text-muted-foreground mt-1">{hint}</p> : null}
+    </div>
+  )
+}
+
+function ColorField({
+  label,
+  value,
+  onChange,
+  defaultHex,
+}: {
+  label: string
+  value: string
+  onChange: (v: string) => void
+  defaultHex: string
+}) {
+  const effective = value || defaultHex
+  return (
+    <div>
+      <label className="text-sm font-medium text-foreground block mb-1">{label}</label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={effective}
+          onChange={(e) => onChange(e.target.value.toUpperCase())}
+          className="h-9 w-12 rounded border border-border cursor-pointer bg-transparent"
+          aria-label={`${label} color picker`}
+        />
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={defaultHex}
+          className="font-mono text-xs"
+        />
       </div>
     </div>
   )

@@ -31,6 +31,18 @@ const KEYS = [
   "partner_kentucky_derby",
   "partner_louisville_athletics",
   "partner_louisville_kings",
+  // Theme
+  "theme_primary",
+  "theme_secondary",
+  "theme_background",
+  "theme_foreground",
+  "theme_accent",
+  "theme_gold",
+  "theme_navy",
+  "theme_cream",
+  "theme_font_sans",
+  "theme_font_serif",
+  "theme_radius",
 ] as const
 
 export type SettingKey = (typeof KEYS)[number]
