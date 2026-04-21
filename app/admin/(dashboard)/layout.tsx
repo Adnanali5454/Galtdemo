@@ -12,37 +12,69 @@ import {
   Calendar,
   Heart,
   Tag,
-  Image,
+  Image as ImageIcon,
   Star,
   Settings,
   LogOut,
   Menu,
   X,
-  ChevronDown,
   Building2,
   Sparkles,
   MapPin,
   Users,
   FileText,
   HelpCircle,
+  ExternalLink,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-const navigation = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Pages", href: "/admin/pages", icon: FileText },
-  { name: "Rooms", href: "/admin/rooms", icon: BedDouble },
-  { name: "Dining", href: "/admin/dining", icon: UtensilsCrossed },
-  { name: "Meetings", href: "/admin/meetings", icon: Calendar },
-  { name: "Weddings", href: "/admin/weddings", icon: Heart },
-  { name: "Experiences", href: "/admin/experiences", icon: Sparkles },
-  { name: "Amenities", href: "/admin/amenities", icon: MapPin },
-  { name: "Offers", href: "/admin/offers", icon: Tag },
-  { name: "Gallery", href: "/admin/gallery", icon: Image },
-  { name: "Testimonials", href: "/admin/testimonials", icon: Star },
-  { name: "FAQs", href: "/admin/faqs", icon: HelpCircle },
-  { name: "Site Settings", href: "/admin/settings", icon: Settings },
+type NavItem = { name: string; href: string; icon: React.ComponentType<{ className?: string }> }
+type NavGroup = { label: string; items: NavItem[] }
+
+// Grouped admin navigation. Each group collapses related content types
+// under a heading so the sidebar isn't a flat list of 13 items.
+const navGroups: NavGroup[] = [
+  {
+    label: "Overview",
+    items: [{ name: "Dashboard", href: "/admin", icon: LayoutDashboard }],
+  },
+  {
+    label: "Site content",
+    items: [
+      { name: "Pages", href: "/admin/pages", icon: FileText },
+      { name: "FAQs", href: "/admin/faqs", icon: HelpCircle },
+      { name: "Testimonials", href: "/admin/testimonials", icon: Star },
+      { name: "Gallery", href: "/admin/gallery", icon: ImageIcon },
+    ],
+  },
+  {
+    label: "Stay",
+    items: [{ name: "Rooms", href: "/admin/rooms", icon: BedDouble }],
+  },
+  {
+    label: "Dine & Experience",
+    items: [
+      { name: "Dining", href: "/admin/dining", icon: UtensilsCrossed },
+      { name: "Amenities", href: "/admin/amenities", icon: MapPin },
+      { name: "Experiences", href: "/admin/experiences", icon: Sparkles },
+    ],
+  },
+  {
+    label: "Events",
+    items: [
+      { name: "Meeting spaces", href: "/admin/meetings", icon: Calendar },
+      { name: "Wedding packages", href: "/admin/weddings", icon: Heart },
+    ],
+  },
+  {
+    label: "Marketing",
+    items: [{ name: "Special offers", href: "/admin/offers", icon: Tag }],
+  },
+  {
+    label: "Configure",
+    items: [{ name: "Site settings", href: "/admin/settings", icon: Settings }],
+  },
 ]
 
 export default function AdminDashboardLayout({
@@ -58,7 +90,9 @@ export default function AdminDashboardLayout({
   useEffect(() => {
     const getUser = async () => {
       const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
       setUser(user)
     }
     getUser()
@@ -71,9 +105,13 @@ export default function AdminDashboardLayout({
     router.refresh()
   }
 
+  function isActive(href: string) {
+    if (href === "/admin") return pathname === "/admin"
+    return pathname === href || pathname?.startsWith(href + "/")
+  }
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Mobile Sidebar Overlay */}
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div
@@ -86,23 +124,23 @@ export default function AdminDashboardLayout({
         )}
       </AnimatePresence>
 
-      {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border transform transition-transform duration-300 lg:translate-x-0",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform transition-transform duration-300 lg:translate-x-0",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Logo */}
-          <div className="flex items-center justify-between p-6 border-b border-border">
+          <div className="flex items-center justify-between p-5 border-b border-border">
             <Link href="/admin" className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                <Building2 className="h-5 w-5 text-primary" />
+              <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center">
+                <Building2 className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <h1 className="font-serif text-lg text-foreground">Galt House</h1>
-                <p className="text-xs text-muted-foreground">Admin Panel</p>
+                <h1 className="font-serif text-base text-foreground">Galt House</h1>
+                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Admin
+                </p>
               </div>
             </Link>
             <Button
@@ -115,90 +153,93 @@ export default function AdminDashboardLayout({
             </Button>
           </div>
 
-          {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-            {navigation.map((item) => {
-              const isActive = pathname === item.href || 
-                (item.href !== "/admin" && pathname?.startsWith(item.href))
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all",
-                    isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <item.icon className="h-5 w-5 flex-shrink-0" />
-                  {item.name}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeNav"
-                      className="absolute left-0 w-1 h-8 bg-primary rounded-r-full"
-                    />
-                  )}
-                </Link>
-              )
-            })}
+          <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-4">
+            {navGroups.map((group) => (
+              <div key={group.label}>
+                <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {group.label}
+                </p>
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const active = isActive(item.href)
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setSidebarOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                          active
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                      >
+                        <item.icon className="h-4 w-4 flex-shrink-0" />
+                        <span className="truncate">{item.name}</span>
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </nav>
 
-          {/* User Section */}
-          <div className="p-4 border-t border-border">
-            <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-muted/50">
-              <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
-                <Users className="h-5 w-5 text-primary" />
+          <div className="p-3 border-t border-border">
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground hover:text-foreground rounded-md hover:bg-muted transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View public site
+            </Link>
+            <div className="flex items-center gap-2 px-3 py-2 mt-1 rounded-md bg-muted/50">
+              <div className="w-7 h-7 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                <Users className="h-3.5 w-3.5 text-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate">
+                <p className="text-xs font-medium text-foreground truncate">
                   {user?.email || "Admin"}
                 </p>
-                <p className="text-xs text-muted-foreground">Administrator</p>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={handleLogout}
-                className="text-muted-foreground hover:text-destructive"
+                className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                title="Sign out"
               >
-                <LogOut className="h-5 w-5" />
+                <LogOut className="h-3.5 w-3.5" />
               </Button>
             </div>
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <div className="lg:pl-72">
-        {/* Top Bar */}
+      <div className="lg:pl-64">
         <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-lg border-b border-border">
-          <div className="flex items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden"
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-5 w-5" />
             </Button>
-
-            <div className="flex items-center gap-4 ml-auto">
-              <Link href="/" target="_blank">
+            <div className="flex items-center gap-3 ml-auto">
+              <Link href="/" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="sm" className="gap-2">
-                  <Sparkles className="h-4 w-4" />
-                  View Site
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  View site
                 </Button>
               </Link>
             </div>
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
+        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   )

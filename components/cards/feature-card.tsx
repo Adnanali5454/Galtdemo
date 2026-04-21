@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { stripHtml } from "@/lib/text"
 
 interface FeatureCardProps {
   title: string
@@ -100,7 +101,7 @@ export function FeatureCard({
                 </h3>
                 {description && (
                   <p className="text-white/80 text-sm mt-2 line-clamp-2 drop-shadow-md">
-                    {description}
+                    {stripHtml(description)}
                   </p>
                 )}
               </div>

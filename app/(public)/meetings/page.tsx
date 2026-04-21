@@ -19,6 +19,7 @@ import {
 import Link from "next/link"
 import Image from "next/image"
 import { RoomPlaceholder } from "@/components/meetings/room-placeholder"
+import { stripHtml } from "@/lib/text"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -444,7 +445,7 @@ function VenueCard({ space, reverse = false }: { space: typeof defaultSpaces[0];
 
         {space.description || space.short_description ? (
           <p className="text-muted-foreground leading-relaxed mb-6">
-            {space.description || space.short_description}
+            {stripHtml(space.description || space.short_description)}
           </p>
         ) : null}
 
@@ -500,7 +501,7 @@ function SmallVenueCard({ space }: { space: typeof defaultSpaces[0] }) {
       <div className="flex-1 min-w-0">
         <h3 className="font-serif text-lg font-medium mb-2">{space.name}</h3>
         {space.short_description ? (
-          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{space.short_description}</p>
+          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{stripHtml(space.short_description)}</p>
         ) : null}
 
         <div className="flex items-center gap-4 text-sm text-muted-foreground">

@@ -13,6 +13,7 @@ import {
 import { createClient } from "@/lib/supabase/server"
 import { getSiteSettings } from "@/lib/site-settings"
 import { RoomPlaceholder } from "@/components/meetings/room-placeholder"
+import { stripHtml } from "@/lib/text"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!s) return { title: "Meeting space not found" }
   return {
     title: `${s.name} — Meeting Space`,
-    description: s.short_description || s.description || undefined,
+    description: stripHtml(s.short_description || s.description) || undefined,
   }
 }
 
@@ -95,9 +96,10 @@ export default async function MeetingSpaceDetail({ params }: Props) {
         <div className="max-w-5xl mx-auto">
           <h1 className="font-serif text-3xl md:text-5xl font-medium mb-3">{space.name}</h1>
           {space.short_description ? (
-            <p className="text-lg text-muted-foreground mb-6 max-w-3xl">
-              {space.short_description}
-            </p>
+            <div
+              className="text-lg text-muted-foreground mb-6 max-w-3xl [&_p]:inline"
+              dangerouslySetInnerHTML={{ __html: space.short_description }}
+            />
           ) : null}
 
           <div className="flex flex-wrap gap-6 text-sm border-t border-b border-border py-4">
@@ -177,11 +179,12 @@ export default async function MeetingSpaceDetail({ params }: Props) {
       {/* Description */}
       {space.description ? (
         <section className="px-4 py-8">
-          <div className="max-w-3xl mx-auto prose prose-sm">
+          <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-2xl font-medium mb-4">About this space</h2>
-            <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
-              {space.description}
-            </p>
+            <div
+              className="text-muted-foreground leading-relaxed [&_p]:mb-3 [&_h2]:mt-4 [&_h2]:mb-2 [&_h2]:text-foreground [&_h2]:text-lg [&_h3]:mt-3 [&_h3]:mb-2 [&_h3]:text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-3 [&_a]:text-primary [&_a]:underline"
+              dangerouslySetInnerHTML={{ __html: space.description }}
+            />
           </div>
         </section>
       ) : null}

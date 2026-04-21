@@ -71,7 +71,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true, hint: "URL slug (e.g. walkers-exchange)" },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       { key: "cuisine_type", label: "Cuisine type", type: "text" },
       { key: "price_range", label: "Price range", type: "text", hint: "$, $$, $$$, $$$$" },
@@ -95,7 +95,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       { key: "category", label: "Category", type: "text" },
       { key: "icon", label: "Icon name", type: "text", hint: "Lucide icon name, e.g. 'waves'." },
@@ -117,7 +117,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       { key: "category", label: "Category", type: "text" },
       { key: "duration", label: "Duration", type: "text" },
@@ -141,7 +141,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       {
         key: "discount_type",
@@ -211,7 +211,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       { key: "capacity_min", label: "Minimum capacity", type: "number" },
       { key: "capacity_max", label: "Maximum capacity", type: "number" },
@@ -235,7 +235,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     fields: [
       { key: "slug", label: "Slug", type: "text", required: true },
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "short_description", label: "Short description", type: "textarea", hint: "One-line summary used on cards." },
+      { key: "short_description", label: "Summary", type: "rich_text", hint: "Short summary shown on cards and previews. HTML is stripped for plain-text contexts automatically." },
       { key: "description", label: "Long description", type: "rich_text" },
       { key: "price_from", label: "Starting price ($)", type: "number" },
       { key: "guest_count_min", label: "Minimum guests", type: "number" },

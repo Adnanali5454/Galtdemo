@@ -1,183 +1,250 @@
 import { createClient } from "@/lib/supabase/server"
-import { 
-  BedDouble, 
-  UtensilsCrossed, 
-  Calendar, 
-  Heart, 
-  Tag, 
-  Image, 
+import {
+  BedDouble,
+  UtensilsCrossed,
+  Calendar,
+  Heart,
+  Tag,
+  Image as ImageIcon,
   Star,
-  TrendingUp,
-  Users,
-  Eye,
-  ArrowUpRight,
   Sparkles,
   MapPin,
+  FileText,
+  HelpCircle,
+  Plus,
+  ExternalLink,
+  Edit,
 } from "lucide-react"
 import Link from "next/link"
 
-async function getStats() {
-  const supabase = await createClient()
-  
-  const [rooms, dining, meetings, weddings, offers, gallery, testimonials, experiences, amenities] = await Promise.all([
-    supabase.from("rooms").select("id", { count: "exact" }),
-    supabase.from("dining_venues").select("id", { count: "exact" }),
-    supabase.from("meeting_spaces").select("id", { count: "exact" }),
-    supabase.from("wedding_packages").select("id", { count: "exact" }),
-    supabase.from("special_offers").select("id", { count: "exact" }),
-    supabase.from("gallery_images").select("id", { count: "exact" }),
-    supabase.from("testimonials").select("id", { count: "exact" }),
-    supabase.from("experiences").select("id", { count: "exact" }),
-    supabase.from("amenities").select("id", { count: "exact" }),
-  ])
+type Counts = {
+  pages: number
+  rooms: number
+  dining: number
+  meetings: number
+  weddings: number
+  offers: number
+  gallery: number
+  testimonials: number
+  experiences: number
+  amenities: number
+  faqs: number
+}
 
+async function getCounts(): Promise<Counts> {
+  const supabase = await createClient()
+  const tables = [
+    "pages",
+    "rooms",
+    "dining_venues",
+    "meeting_spaces",
+    "wedding_packages",
+    "special_offers",
+    "gallery_images",
+    "testimonials",
+    "experiences",
+    "amenities",
+    "faqs",
+  ] as const
+  const results = await Promise.all(
+    tables.map((t) =>
+      supabase.from(t).select("id", { count: "exact", head: true }),
+    ),
+  )
+  const [
+    pages,
+    rooms,
+    dining,
+    meetings,
+    weddings,
+    offers,
+    gallery,
+    testimonials,
+    experiences,
+    amenities,
+    faqs,
+  ] = results.map((r) => r.count || 0)
   return {
-    rooms: rooms.count || 0,
-    dining: dining.count || 0,
-    meetings: meetings.count || 0,
-    weddings: weddings.count || 0,
-    offers: offers.count || 0,
-    gallery: gallery.count || 0,
-    testimonials: testimonials.count || 0,
-    experiences: experiences.count || 0,
-    amenities: amenities.count || 0,
+    pages,
+    rooms,
+    dining,
+    meetings,
+    weddings,
+    offers,
+    gallery,
+    testimonials,
+    experiences,
+    amenities,
+    faqs,
   }
 }
 
+async function getRecentlyEdited() {
+  const supabase = await createClient()
+  const jobs = [
+    { label: "Page", href: (id: string) => `/admin/pages/${id}`, table: "pages", nameField: "title" },
+    { label: "Room", href: (id: string) => `/admin/rooms/${id}`, table: "rooms", nameField: "name" },
+    { label: "Dining venue", href: (id: string) => `/admin/dining/${id}`, table: "dining_venues", nameField: "name" },
+    { label: "Meeting space", href: (id: string) => `/admin/meetings/${id}`, table: "meeting_spaces", nameField: "name" },
+    { label: "Offer", href: (id: string) => `/admin/offers/${id}`, table: "special_offers", nameField: "name" },
+  ]
+  const results = await Promise.all(
+    jobs.map(async (j) => {
+      const { data } = await supabase
+        .from(j.table)
+        .select(`id, ${j.nameField}, updated_at`)
+        .order("updated_at", { ascending: false })
+        .limit(3)
+      return (data || []).map((row) => ({
+        id: row.id as string,
+        name: (row as Record<string, unknown>)[j.nameField] as string,
+        updated_at: (row as Record<string, unknown>).updated_at as string,
+        label: j.label,
+        href: j.href(row.id as string),
+      }))
+    }),
+  )
+  return results
+    .flat()
+    .sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""))
+    .slice(0, 8)
+}
+
 const statCards = [
-  { name: "Rooms", key: "rooms", icon: BedDouble, href: "/admin/rooms", color: "text-blue-500", bg: "bg-blue-500/10" },
-  { name: "Dining Venues", key: "dining", icon: UtensilsCrossed, href: "/admin/dining", color: "text-orange-500", bg: "bg-orange-500/10" },
-  { name: "Meeting Spaces", key: "meetings", icon: Calendar, href: "/admin/meetings", color: "text-purple-500", bg: "bg-purple-500/10" },
-  { name: "Wedding Packages", key: "weddings", icon: Heart, href: "/admin/weddings", color: "text-pink-500", bg: "bg-pink-500/10" },
-  { name: "Experiences", key: "experiences", icon: Sparkles, href: "/admin/experiences", color: "text-emerald-500", bg: "bg-emerald-500/10" },
-  { name: "Amenities", key: "amenities", icon: MapPin, href: "/admin/amenities", color: "text-cyan-500", bg: "bg-cyan-500/10" },
-  { name: "Special Offers", key: "offers", icon: Tag, href: "/admin/offers", color: "text-yellow-500", bg: "bg-yellow-500/10" },
-  { name: "Gallery Images", key: "gallery", icon: Image, href: "/admin/gallery", color: "text-indigo-500", bg: "bg-indigo-500/10" },
-  { name: "Testimonials", key: "testimonials", icon: Star, href: "/admin/testimonials", color: "text-amber-500", bg: "bg-amber-500/10" },
+  { name: "Pages", key: "pages" as const, icon: FileText, href: "/admin/pages", color: "bg-blue-500/10 text-blue-500" },
+  { name: "Rooms", key: "rooms" as const, icon: BedDouble, href: "/admin/rooms", color: "bg-sky-500/10 text-sky-500" },
+  { name: "Dining", key: "dining" as const, icon: UtensilsCrossed, href: "/admin/dining", color: "bg-orange-500/10 text-orange-500" },
+  { name: "Meeting spaces", key: "meetings" as const, icon: Calendar, href: "/admin/meetings", color: "bg-purple-500/10 text-purple-500" },
+  { name: "Weddings", key: "weddings" as const, icon: Heart, href: "/admin/weddings", color: "bg-pink-500/10 text-pink-500" },
+  { name: "Experiences", key: "experiences" as const, icon: Sparkles, href: "/admin/experiences", color: "bg-emerald-500/10 text-emerald-500" },
+  { name: "Amenities", key: "amenities" as const, icon: MapPin, href: "/admin/amenities", color: "bg-cyan-500/10 text-cyan-500" },
+  { name: "Offers", key: "offers" as const, icon: Tag, href: "/admin/offers", color: "bg-yellow-500/10 text-yellow-600" },
+  { name: "Gallery", key: "gallery" as const, icon: ImageIcon, href: "/admin/gallery", color: "bg-indigo-500/10 text-indigo-500" },
+  { name: "Testimonials", key: "testimonials" as const, icon: Star, href: "/admin/testimonials", color: "bg-amber-500/10 text-amber-500" },
+  { name: "FAQs", key: "faqs" as const, icon: HelpCircle, href: "/admin/faqs", color: "bg-rose-500/10 text-rose-500" },
 ]
 
 const quickActions = [
-  { name: "Add New Room", href: "/admin/rooms/new", icon: BedDouble },
-  { name: "Add Dining Venue", href: "/admin/dining/new", icon: UtensilsCrossed },
-  { name: "Create Offer", href: "/admin/offers/new", icon: Tag },
-  { name: "Upload to Gallery", href: "/admin/gallery/new", icon: Image },
+  { name: "New page", href: "/admin/pages", icon: FileText },
+  { name: "New room", href: "/admin/rooms/new", icon: BedDouble },
+  { name: "New dining venue", href: "/admin/dining/new", icon: UtensilsCrossed },
+  { name: "New offer", href: "/admin/offers/new", icon: Tag },
+  { name: "New FAQ", href: "/admin/faqs/new", icon: HelpCircle },
+  { name: "Site settings", href: "/admin/settings", icon: Edit },
 ]
 
+function relativeTime(iso?: string) {
+  if (!iso) return "—"
+  const now = Date.now()
+  const t = new Date(iso).getTime()
+  const s = Math.round((now - t) / 1000)
+  if (s < 60) return "just now"
+  if (s < 3600) return `${Math.round(s / 60)}m ago`
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`
+  if (s < 604800) return `${Math.round(s / 86400)}d ago`
+  return new Date(iso).toLocaleDateString()
+}
+
 export default async function AdminDashboardPage() {
-  const stats = await getStats()
+  const [counts, recent] = await Promise.all([getCounts(), getRecentlyEdited()])
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-serif text-foreground">Dashboard</h1>
-        <p className="text-muted-foreground mt-1">Welcome to The Galt House Admin Panel</p>
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-serif text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground text-sm mt-1">
+            Everything you can edit on the site lives here. Use the sidebar to jump in, or
+            pick a quick action below.
+          </p>
+        </div>
+        <Link
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+        >
+          Open public site
+          <ExternalLink className="h-3.5 w-3.5" />
+        </Link>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* Stat cards — clickable */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {statCards.map((stat) => (
           <Link
             key={stat.key}
             href={stat.href}
-            className="group relative bg-card border border-border rounded-xl p-6 hover:border-primary/50 transition-all"
+            className="group bg-card border border-border rounded-xl p-4 hover:border-primary/50 hover:shadow-sm transition-all"
           >
-            <div className="flex items-start justify-between">
-              <div className={`${stat.bg} p-3 rounded-lg`}>
-                <stat.icon className={`h-6 w-6 ${stat.color}`} />
+            <div className="flex items-center gap-3">
+              <div className={`${stat.color} p-2 rounded-lg`}>
+                <stat.icon className="h-4 w-4" />
               </div>
-              <ArrowUpRight className="h-5 w-5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-            <div className="mt-4">
-              <p className="text-3xl font-semibold text-foreground">
-                {stats[stat.key as keyof typeof stats]}
-              </p>
-              <p className="text-sm text-muted-foreground mt-1">{stat.name}</p>
+              <div className="min-w-0">
+                <p className="text-2xl font-semibold text-foreground leading-none">
+                  {counts[stat.key]}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1 truncate">{stat.name}</p>
+              </div>
             </div>
           </Link>
         ))}
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-card border border-border rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-foreground mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {quickActions.map((action) => (
-            <Link
-              key={action.name}
-              href={action.href}
-              className="flex flex-col items-center gap-3 p-4 bg-muted/50 rounded-lg hover:bg-primary/10 hover:text-primary transition-colors text-center"
-            >
-              <div className="w-12 h-12 bg-background rounded-full flex items-center justify-center">
-                <action.icon className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-medium">{action.name}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
-
-      {/* Info Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Getting Started */}
-        <div className="bg-card border border-border rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">Getting Started</h2>
-          <ul className="space-y-3">
-            <li className="flex items-start gap-3 text-sm">
-              <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-xs font-semibold text-primary">1</span>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Add Your Rooms</p>
-                <p className="text-muted-foreground">Start by adding your hotel rooms with images and details.</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3 text-sm">
-              <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-xs font-semibold text-primary">2</span>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Set Up Dining Venues</p>
-                <p className="text-muted-foreground">Add restaurants, bars, and dining options.</p>
-              </div>
-            </li>
-            <li className="flex items-start gap-3 text-sm">
-              <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="text-xs font-semibold text-primary">3</span>
-              </div>
-              <div>
-                <p className="font-medium text-foreground">Configure Site Settings</p>
-                <p className="text-muted-foreground">Update contact info, social links, and branding.</p>
-              </div>
-            </li>
-          </ul>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Recent edits */}
+        <div className="lg:col-span-2 bg-card border border-border rounded-xl p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-base font-semibold text-foreground">Recently edited</h2>
+            <p className="text-xs text-muted-foreground">Top 8 across content types</p>
+          </div>
+          {recent.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-6 text-center">No edits yet.</p>
+          ) : (
+            <ul className="divide-y divide-border -mx-2">
+              {recent.map((r, i) => (
+                <li key={`${r.label}-${r.id}-${i}`}>
+                  <Link
+                    href={r.href}
+                    className="flex items-center justify-between gap-4 px-2 py-2.5 rounded hover:bg-muted/50 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {r.name || "(untitled)"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{r.label}</p>
+                    </div>
+                    <p className="text-xs text-muted-foreground flex-shrink-0">
+                      {relativeTime(r.updated_at)}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        {/* System Status */}
-        <div className="bg-card border border-border rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-foreground mb-4">System Status</h2>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-sm text-foreground">Database</span>
-              </div>
-              <span className="text-sm text-muted-foreground">Connected</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse" />
-                <span className="text-sm text-foreground">AI Concierge</span>
-              </div>
-              <span className="text-sm text-muted-foreground">Active</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-yellow-500 rounded-full" />
-                <span className="text-sm text-foreground">Synexis Booking</span>
-              </div>
-              <span className="text-sm text-muted-foreground">Placeholder Mode</span>
-            </div>
+        {/* Quick actions */}
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h2 className="text-base font-semibold text-foreground mb-4">Quick actions</h2>
+          <div className="space-y-1">
+            {quickActions.map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-muted text-sm transition-colors"
+              >
+                <div className="w-7 h-7 rounded-md bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                  {a.name.startsWith("Site") ? (
+                    <Edit className="h-3.5 w-3.5" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                </div>
+                <span className="flex-1">{a.name}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </div>
