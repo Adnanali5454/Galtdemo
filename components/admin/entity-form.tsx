@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ImageUpload } from "@/components/admin/image-upload"
+import { RichTextEditor } from "@/components/admin/rich-text-editor"
 import type { EntityConfig, FieldDef } from "@/lib/admin/entity-configs"
 
 type Row = Record<string, unknown>
@@ -206,6 +207,9 @@ function renderInput(
           className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm"
         />
       )
+    case "rich_text":
+      return <RichTextEditor value={str(value)} onChange={onChange} />
+
     case "checkbox":
       return (
         <label className="inline-flex items-center gap-2 text-sm text-foreground cursor-pointer">

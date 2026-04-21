@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ImageUpload } from "@/components/admin/image-upload"
+import { RichTextEditor } from "@/components/admin/rich-text-editor"
 import type { PageBlock } from "@/components/page-blocks/page-renderer"
 
 type BlockType = PageBlock["type"]
@@ -234,12 +235,10 @@ function BlockFields({
 
     case "rich_text":
       return (
-        <Labeled label="Content (HTML allowed: h2, h3, p, a, ul, ol, strong, em)">
-          <textarea
+        <Labeled label="Content">
+          <RichTextEditor
             value={block.html || ""}
-            onChange={(e) => onChange({ html: e.target.value })}
-            rows={8}
-            className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm font-mono"
+            onChange={(html) => onChange({ html })}
           />
         </Labeled>
       )

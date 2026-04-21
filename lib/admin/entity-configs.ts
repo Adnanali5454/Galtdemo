@@ -4,6 +4,7 @@
 export type FieldType =
   | "text"
   | "textarea"
+  | "rich_text"
   | "url"
   | "number"
   | "date"
@@ -192,7 +193,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     orderBy: { column: "display_order", ascending: true },
     fields: [
       { key: "question", label: "Question", type: "text", required: true },
-      { key: "answer", label: "Answer (HTML allowed)", type: "textarea", required: true },
+      { key: "answer", label: "Answer", type: "rich_text", required: true },
       { key: "category", label: "Category", type: "text" },
       { key: "is_published", label: "Published", type: "checkbox" },
       { key: "display_order", label: "Display order", type: "number" },
