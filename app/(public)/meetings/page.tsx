@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
+import { RoomPlaceholder } from "@/components/meetings/room-placeholder"
 import type { Metadata } from "next"
 
 export const metadata: Metadata = {
@@ -389,40 +390,64 @@ export default async function MeetingsPage() {
   )
 }
 
+function dimensionsFromAmenities(amenities: string[]): string | null {
+  const d = amenities.find((a) => a.startsWith("Dimensions:"))
+  return d ? d.replace("Dimensions: ", "") : null
+}
+
 function VenueCard({ space, reverse = false }: { space: typeof defaultSpaces[0]; reverse?: boolean }) {
-  const amenities = Array.isArray(space.amenities) ? space.amenities : []
-  
+  const amenities = Array.isArray(space.amenities) ? (space.amenities as string[]) : []
+  const dims = dimensionsFromAmenities(amenities)
+  const img: string | null = space.featured_image || null
+
   return (
-    <div className={`grid lg:grid-cols-2 gap-8 items-center`}>
+    <div className="grid lg:grid-cols-2 gap-8 items-center">
       <div className={reverse ? "lg:order-2" : ""}>
-        <div className="aspect-[4/3] rounded-3xl overflow-hidden relative group">
-          <Image
-            src={space.featured_image}
-            alt={space.name}
-            fill
-            className="object-cover transition-transform duration-700 group-hover:scale-105"
-          />
-        </div>
+        <Link
+          href={`/meetings/${space.slug}`}
+          className="block aspect-[4/3] rounded-3xl overflow-hidden relative group"
+        >
+          {img ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={img}
+              alt={space.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <RoomPlaceholder
+              name={space.name}
+              dimensionsLabel={dims}
+              squareFeet={space.square_feet}
+            />
+          )}
+        </Link>
       </div>
-      
+
       <div className={reverse ? "lg:order-1" : ""}>
         <h3 className="font-serif text-2xl md:text-3xl font-medium mb-4">{space.name}</h3>
-        
+
         <div className="flex flex-wrap gap-6 mb-4 text-sm">
-          <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" />
-            <span>Up to {space.capacity_max} guests</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Maximize2 className="h-4 w-4 text-primary" />
-            <span>{space.square_feet?.toLocaleString()} sq ft</span>
-          </div>
+          {space.capacity_max ? (
+            <div className="flex items-center gap-2">
+              <Users className="h-4 w-4 text-primary" />
+              <span>Up to {space.capacity_max.toLocaleString("en-US")} guests</span>
+            </div>
+          ) : null}
+          {space.square_feet ? (
+            <div className="flex items-center gap-2">
+              <Maximize2 className="h-4 w-4 text-primary" />
+              <span>{space.square_feet.toLocaleString("en-US")} sq ft</span>
+            </div>
+          ) : null}
         </div>
-        
-        <p className="text-muted-foreground leading-relaxed mb-6">
-          {space.description}
-        </p>
-        
+
+        {space.description || space.short_description ? (
+          <p className="text-muted-foreground leading-relaxed mb-6">
+            {space.description || space.short_description}
+          </p>
+        ) : null}
+
         {amenities.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-6">
             {amenities.map((amenity: string, i: number) => (
@@ -432,12 +457,12 @@ function VenueCard({ space, reverse = false }: { space: typeof defaultSpaces[0];
             ))}
           </div>
         )}
-        
+
         <Link
           href={`/meetings/${space.slug}`}
           className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
         >
-          View Details
+          View details
           <ChevronRight className="h-4 w-4" />
         </Link>
       </div>
@@ -446,37 +471,54 @@ function VenueCard({ space, reverse = false }: { space: typeof defaultSpaces[0];
 }
 
 function SmallVenueCard({ space }: { space: typeof defaultSpaces[0] }) {
+  const amenities = Array.isArray(space.amenities) ? (space.amenities as string[]) : []
+  const dims = dimensionsFromAmenities(amenities)
+  const img: string | null = space.featured_image || null
+
   return (
-    <Link 
+    <Link
       href={`/meetings/${space.slug}`}
       className="group flex gap-6 p-6 rounded-2xl bg-card/50 border border-border/50 hover:border-primary/30 transition-all"
     >
-      <div className="w-32 h-32 rounded-xl overflow-hidden flex-shrink-0">
-        <Image
-          src={space.featured_image}
-          alt={space.name}
-          width={128}
-          height={128}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
+      <div className="w-32 h-32 rounded-xl overflow-hidden flex-shrink-0 relative">
+        {img ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={img}
+            alt={space.name}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+          />
+        ) : (
+          <RoomPlaceholder
+            name={space.name}
+            dimensionsLabel={dims}
+            squareFeet={space.square_feet}
+          />
+        )}
       </div>
-      
-      <div className="flex-1">
+
+      <div className="flex-1 min-w-0">
         <h3 className="font-serif text-lg font-medium mb-2">{space.name}</h3>
-        <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{space.short_description}</p>
-        
+        {space.short_description ? (
+          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">{space.short_description}</p>
+        ) : null}
+
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <div className="flex items-center gap-1">
-            <Users className="h-4 w-4" />
-            <span>{space.capacity_max}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Maximize2 className="h-4 w-4" />
-            <span>{space.square_feet?.toLocaleString()} sq ft</span>
-          </div>
+          {space.capacity_max ? (
+            <div className="flex items-center gap-1">
+              <Users className="h-4 w-4" />
+              <span>{space.capacity_max.toLocaleString("en-US")}</span>
+            </div>
+          ) : null}
+          {space.square_feet ? (
+            <div className="flex items-center gap-1">
+              <Maximize2 className="h-4 w-4" />
+              <span>{space.square_feet.toLocaleString("en-US")} sq ft</span>
+            </div>
+          ) : null}
         </div>
       </div>
-      
+
       <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors self-center" />
     </Link>
   )

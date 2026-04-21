@@ -128,14 +128,30 @@ export default function AdminSettingsPage() {
     setSaving(true)
     try {
       const supabase = createClient()
-      const rows = Object.entries(settings)
-        .filter(([, v]) => v !== undefined && v !== null)
-        .map(([key, value]) => ({ key, value, updated_at: new Date().toISOString() }))
+      // Split into: non-empty values (upsert) + empty values (delete).
+      // Blank fields should NOT persist — keeping the row around would
+      // force "" into the theme/metadata helpers that check for truthiness.
+      const toUpsert: { key: string; value: string; updated_at: string }[] = []
+      const toDelete: string[] = []
+      for (const [key, value] of Object.entries(settings)) {
+        const v = typeof value === "string" ? value.trim() : value
+        if (v === "" || v === null || v === undefined) {
+          toDelete.push(key)
+        } else {
+          toUpsert.push({ key, value: v as string, updated_at: new Date().toISOString() })
+        }
+      }
 
-      const { error } = await supabase
-        .from("site_settings")
-        .upsert(rows, { onConflict: "key" })
-      if (error) throw error
+      if (toUpsert.length) {
+        const { error } = await supabase
+          .from("site_settings")
+          .upsert(toUpsert, { onConflict: "key" })
+        if (error) throw error
+      }
+      if (toDelete.length) {
+        const { error } = await supabase.from("site_settings").delete().in("key", toDelete)
+        if (error) throw error
+      }
       toast.success("Settings saved — refresh the public site to see changes.")
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to save"
