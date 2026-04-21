@@ -106,6 +106,9 @@ function extractSemantic($, container) {
 function parsePage(page) {
   const html = page.content?.rendered || "";
   const $ = cheerio.load(html);
+  // Strip all scripts/styles (incl. JSON-LD schema blobs) up front so their
+  // text content never leaks into extracted rich_text blocks.
+  $("script, style, noscript, iframe").remove();
   const title = decodeHtmlEntities(page.title?.rendered || page.slug);
   const excerpt = stripHtml(page.excerpt?.rendered || "");
 
