@@ -9,6 +9,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ImageUpload } from "@/components/admin/image-upload"
+import { MultiImageUpload } from "@/components/admin/multi-image-upload"
 import { RichTextEditor } from "@/components/admin/rich-text-editor"
 import type { EntityConfig, FieldDef } from "@/lib/admin/entity-configs"
 
@@ -224,6 +225,21 @@ function renderInput(
       )
     case "image_url":
       return <ImageUpload value={str(value)} onChange={(v) => onChange(v)} />
+    case "images": {
+      const arr: string[] = Array.isArray(value)
+        ? (value as string[])
+        : typeof value === "string" && value.trim().startsWith("[")
+          ? (() => {
+              try {
+                const parsed = JSON.parse(value)
+                return Array.isArray(parsed) ? (parsed as string[]) : []
+              } catch {
+                return []
+              }
+            })()
+          : []
+      return <MultiImageUpload value={arr} onChange={(next) => onChange(next)} />
+    }
 
     case "json":
       return (
@@ -260,6 +276,8 @@ function defaultFor(f: FieldDef): unknown {
       return null
     case "json":
       return null
+    case "images":
+      return []
     default:
       return ""
   }
@@ -267,6 +285,9 @@ function defaultFor(f: FieldDef): unknown {
 
 function coerceOut(f: FieldDef, v: unknown): unknown {
   switch (f.type) {
+    case "images":
+      if (Array.isArray(v)) return v.filter((x) => typeof x === "string" && x.trim())
+      return []
     case "json":
       if (v === null || v === "" || v === undefined) return null
       if (typeof v === "string") {
