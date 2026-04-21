@@ -26,6 +26,7 @@ import {
   HelpCircle,
   ExternalLink,
   ListOrdered,
+  PanelTop,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -70,7 +71,10 @@ const navGroups: NavGroup[] = [
   },
   {
     label: "Marketing",
-    items: [{ name: "Special offers", href: "/admin/offers", icon: Tag }],
+    items: [
+      { name: "Special offers", href: "/admin/offers", icon: Tag },
+      { name: "Lightboxes", href: "/admin/lightboxes", icon: PanelTop },
+    ],
   },
   {
     label: "Configure",

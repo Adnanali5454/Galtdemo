@@ -1,8 +1,10 @@
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { AIConcierge } from "@/components/ai/ai-concierge"
+import { LightboxRenderer } from "@/components/lightbox/lightbox-renderer"
 import { getSiteSettings } from "@/lib/site-settings"
 import { getSiteNav } from "@/lib/nav"
+import { getActiveLightboxes } from "@/lib/lightboxes"
 import { createClient } from "@/lib/supabase/server"
 
 async function getDiningNav() {
@@ -21,10 +23,11 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode
 }) {
-  const [settings, diningNav, siteNav] = await Promise.all([
+  const [settings, diningNav, siteNav, lightboxes] = await Promise.all([
     getSiteSettings(),
     getDiningNav(),
     getSiteNav(),
+    getActiveLightboxes(),
   ])
 
   return (
@@ -35,6 +38,9 @@ export default async function PublicLayout({
 
       {/* AI Concierge - Global assistant */}
       <AIConcierge />
+
+      {/* Admin-configurable lightboxes */}
+      <LightboxRenderer lightboxes={lightboxes} />
     </div>
   )
 }
