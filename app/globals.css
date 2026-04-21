@@ -1,0 +1,351 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* The Galt House - Futuristic Luxury Hotel Theme */
+/* Brand Colors: Gold (#C9A961), Navy (#1A1F2E), with modern accents */
+
+:root {
+  /* Base colors - Light mode with high contrast */
+  --background: #FFFFFF;
+  --foreground: #1A1F2E;
+  
+  /* Card/Surface */
+  --card: #FFFFFF;
+  --card-foreground: #1A1F2E;
+  
+  /* Popover */
+  --popover: #FFFFFF;
+  --popover-foreground: #1A1F2E;
+  
+  /* Primary - Galt House Gold */
+  --primary: #C9A961;
+  --primary-foreground: #1A1F2E;
+  
+  /* Secondary - Navy */
+  --secondary: #1A1F2E;
+  --secondary-foreground: #FFFFFF;
+  
+  /* Muted */
+  --muted: #F5F5F5;
+  --muted-foreground: #6B7280;
+  
+  /* Accent - Soft Gold */
+  --accent: #F5F0E6;
+  --accent-foreground: #1A1F2E;
+  
+  /* Destructive */
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  
+  /* Border/Input */
+  --border: #E5E7EB;
+  --input: #E5E7EB;
+  --ring: #C9A961;
+  
+  /* Charts */
+  --chart-1: #C9A961;
+  --chart-2: #1A1F2E;
+  --chart-3: #3B82F6;
+  --chart-4: #10B981;
+  --chart-5: #F59E0B;
+  
+  --radius: 0.5rem;
+  
+  /* Sidebar */
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #1A1F2E;
+  --sidebar-primary: #C9A961;
+  --sidebar-primary-foreground: #1A1F2E;
+  --sidebar-accent: #F5F0E6;
+  --sidebar-accent-foreground: #1A1F2E;
+  --sidebar-border: #E5E7EB;
+  --sidebar-ring: #C9A961;
+  
+  /* Custom Galt House tokens */
+  --gold: #C9A961;
+  --gold-light: #E0D4B0;
+  --gold-dark: #A68B4B;
+  --navy: #1A1F2E;
+  --navy-light: #2D3548;
+  --navy-dark: #0F1219;
+  --cream: #FAF8F5;
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(201, 169, 97, 0.2);
+}
+
+.dark {
+  /* Base colors - Dark mode */
+  --background: #0F1219;
+  --foreground: #F5F5F5;
+  
+  /* Card/Surface */
+  --card: #1A1F2E;
+  --card-foreground: #F5F5F5;
+  
+  /* Popover */
+  --popover: #1A1F2E;
+  --popover-foreground: #F5F5F5;
+  
+  /* Primary - Gold */
+  --primary: #D4B872;
+  --primary-foreground: #0F1219;
+  
+  /* Secondary */
+  --secondary: #2D3548;
+  --secondary-foreground: #F5F5F5;
+  
+  /* Muted */
+  --muted: #2D3548;
+  --muted-foreground: #9CA3AF;
+  
+  /* Accent */
+  --accent: #2D3548;
+  --accent-foreground: #F5F5F5;
+  
+  /* Destructive */
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  
+  /* Border/Input */
+  --border: #374151;
+  --input: #374151;
+  --ring: #D4B872;
+  
+  /* Charts */
+  --chart-1: #D4B872;
+  --chart-2: #3B82F6;
+  --chart-3: #10B981;
+  --chart-4: #F59E0B;
+  --chart-5: #8B5CF6;
+  
+  /* Sidebar */
+  --sidebar: #1A1F2E;
+  --sidebar-foreground: #F5F5F5;
+  --sidebar-primary: #D4B872;
+  --sidebar-primary-foreground: #0F1219;
+  --sidebar-accent: #2D3548;
+  --sidebar-accent-foreground: #F5F5F5;
+  --sidebar-border: #374151;
+  --sidebar-ring: #D4B872;
+  
+  /* Custom tokens - Dark */
+  --gold: #D4B872;
+  --gold-light: #E0D4B0;
+  --gold-dark: #A68B4B;
+  --navy: #1A1F2E;
+  --navy-light: #2D3548;
+  --navy-dark: #0F1219;
+  --cream: #F5F5F5;
+  --glass: rgba(26, 31, 46, 0.9);
+  --glass-border: rgba(212, 184, 114, 0.2);
+}
+
+@theme inline {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
+  --font-display: 'Playfair Display', Georgia, serif;
+  
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* Custom color utilities */
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+  --color-navy: var(--navy);
+  --color-navy-light: var(--navy-light);
+  --color-navy-dark: var(--navy-dark);
+  --color-cream: var(--cream);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+  }
+  
+  /* Smooth scrolling */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+  }
+}
+
+@layer utilities {
+  /* Glass morphism effect */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+  }
+  
+  .glass-dark {
+    background: rgba(26, 31, 46, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(201, 169, 97, 0.2);
+  }
+  
+  .glass-strong {
+    background: var(--glass);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid var(--glass-border);
+  }
+  
+  /* Text gradient */
+  .text-gradient {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  /* Animated gradient border */
+  .gradient-border {
+    position: relative;
+    background: var(--card);
+    z-index: 1;
+  }
+  
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+    border-radius: inherit;
+    z-index: -1;
+  }
+  
+  /* Hover lift effect */
+  .hover-lift {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  
+  .hover-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.2);
+  }
+  
+  /* Futuristic glow */
+  .glow-gold {
+    box-shadow: 0 0 20px rgba(201, 169, 97, 0.3),
+                0 0 40px rgba(201, 169, 97, 0.1);
+  }
+  
+  .glow-gold-sm {
+    box-shadow: 0 0 10px rgba(201, 169, 97, 0.2);
+  }
+  
+  /* Line clamp utilities */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  /* Animated underline */
+  .animated-underline {
+    position: relative;
+  }
+  
+  .animated-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  
+  .animated-underline:hover::after {
+    width: 100%;
+  }
+  
+  /* Parallax helper */
+  .parallax {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-dark);
+}
+
+/* Selection color */
+::selection {
+  background: var(--gold);
+  color: var(--navy);
+}
