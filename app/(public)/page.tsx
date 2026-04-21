@@ -5,6 +5,7 @@ import { FeatureCard } from "@/components/cards/feature-card"
 import { TestimonialCard } from "@/components/cards/testimonial-card"
 import { BookingWidget } from "@/components/booking/booking-widget"
 import { createClient } from "@/lib/supabase/server"
+import { getSiteSettings } from "@/lib/site-settings"
 import { 
   Sparkles, 
   MapPin, 
@@ -179,15 +180,51 @@ const defaultOffers = [
 ]
 
 export default async function HomePage() {
-  const { rooms, dining, testimonials, offers } = await getHomePageData()
+  const [{ rooms, dining, testimonials, offers }, settings] = await Promise.all([
+    getHomePageData(),
+    getSiteSettings(),
+  ])
+
+  const heroImage =
+    settings.home_hero_image ||
+    "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80"
+  const aboutImg1 = settings.home_about_image_1
+  const aboutImg2 = settings.home_about_image_2
+  const aboutImg3 = settings.home_about_image_3
+  const meetingsImg =
+    settings.home_meetings_image ||
+    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80"
+
+  const partners = [
+    {
+      name: settings.partner_kentucky_derby_name || "Kentucky Oaks & Derby",
+      image: settings.partner_kentucky_derby_image,
+      label: settings.partner_kentucky_derby || "Official Hotel of the Kentucky Oaks & Derby",
+    },
+    {
+      name: settings.partner_louisville_athletics_name || "Louisville Athletics",
+      image: settings.partner_louisville_athletics_image,
+      label:
+        settings.partner_louisville_athletics ||
+        "Official Hotel of Louisville Athletics",
+    },
+    {
+      name: settings.partner_louisville_kings_name || "Louisville Kings",
+      image: settings.partner_louisville_kings_image,
+      label: settings.partner_louisville_kings || "Official Hotel of Louisville Kings",
+    },
+  ].filter((p) => p.image)
 
   return (
     <main className="relative">
       {/* Hero Section */}
       <HeroSection
-        title="Louisville's Legendary Waterfront Hotel"
-        subtitle="Experience unparalleled hospitality where Kentucky bourbon heritage meets contemporary luxury on the banks of the Ohio River."
-        backgroundImage="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80"
+        title={settings.hero_title || "Louisville's Legendary Waterfront Hotel"}
+        subtitle={
+          settings.hero_subtitle ||
+          "Experience unparalleled hospitality where Kentucky bourbon heritage meets contemporary luxury on the banks of the Ohio River."
+        }
+        backgroundImage={heroImage}
         showBooking={true}
       />
 
@@ -252,38 +289,41 @@ export default async function HomePage() {
             <div className="relative">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-4">
-                  <div className="aspect-[3/4] rounded-2xl overflow-hidden">
-                    <Image
-                      src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600&q=80"
-                      alt="Hotel Exterior"
-                      width={400}
-                      height={500}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  {aboutImg1 ? (
+                    <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={aboutImg1}
+                        alt="The Galt House — historic exterior"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : null}
                 </div>
                 <div className="space-y-4 pt-8">
-                  <div className="aspect-square rounded-2xl overflow-hidden">
-                    <Image
-                      src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=600&q=80"
-                      alt="Hotel Lobby"
-                      width={400}
-                      height={400}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="aspect-[4/3] rounded-2xl overflow-hidden">
-                    <Image
-                      src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=600&q=80"
-                      alt="River View"
-                      width={400}
-                      height={300}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  {aboutImg2 ? (
+                    <div className="aspect-square rounded-2xl overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={aboutImg2}
+                        alt="The Conservatory lobby"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : null}
+                  {aboutImg3 ? (
+                    <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={aboutImg3}
+                        alt="Whiskey Row, Louisville"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : null}
                 </div>
               </div>
-              
+
               {/* Floating accent */}
               <div className="absolute -bottom-4 -left-4 w-32 h-32 border-2 border-primary/30 rounded-2xl -z-10" />
             </div>
@@ -366,6 +406,41 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Official Partners */}
+      {partners.length > 0 && (
+        <section className="py-20 px-4 bg-secondary text-secondary-foreground">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-center mb-12">
+              <p className="inline-block px-4 py-1 rounded-full bg-primary/20 text-primary text-xs font-semibold tracking-widest uppercase mb-4">
+                Official Partnerships
+              </p>
+              <h2 className="font-serif text-3xl md:text-4xl font-medium">
+                Proudly Partnered With Louisville&apos;s Best
+              </h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {partners.map((p) => (
+                <div
+                  key={p.name}
+                  className="flex flex-col items-center text-center p-8 rounded-2xl bg-white/5 border border-white/10"
+                >
+                  <div className="w-32 h-32 mb-5 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={p.image!}
+                      alt={p.name}
+                      className="max-w-full max-h-full object-contain"
+                    />
+                  </div>
+                  <h3 className="font-serif text-xl font-medium mb-2">{p.name}</h3>
+                  <p className="text-sm text-white/70 leading-relaxed">{p.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Special Offers */}
       {offers.length > 0 && (
         <section className="py-24 px-4 bg-primary/5">
@@ -423,12 +498,11 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div className="order-2 lg:order-1 relative">
-              <div className="aspect-[4/3] rounded-3xl overflow-hidden">
-                <Image
-                  src="https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80"
-                  alt="Event Space"
-                  width={800}
-                  height={600}
+              <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-muted">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={meetingsImg}
+                  alt="Galt House event space"
                   className="w-full h-full object-cover"
                 />
               </div>
