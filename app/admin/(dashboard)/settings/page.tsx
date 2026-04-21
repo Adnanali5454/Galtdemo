@@ -2,7 +2,18 @@
 
 import { useState, useEffect } from "react"
 import { createClient } from "@/lib/supabase/client"
-import { Loader2, Save, Paintbrush, Type, Building2, Phone, Share2, CreditCard, Palette } from "lucide-react"
+import {
+  Loader2,
+  Save,
+  Paintbrush,
+  Type,
+  Building2,
+  Phone,
+  Share2,
+  CreditCard,
+  Palette,
+  Sparkles,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -54,6 +65,11 @@ type Settings = {
   theme_font_sans: string
   theme_font_serif: string
   theme_radius: string
+  // AI
+  ai_enabled: string
+  ai_model: string
+  ai_system_prompt: string
+  ai_welcome_message: string
 }
 
 const DEFAULTS: Settings = {
@@ -91,6 +107,10 @@ const DEFAULTS: Settings = {
   theme_font_sans: "",
   theme_font_serif: "",
   theme_radius: "",
+  ai_enabled: "true",
+  ai_model: "openai/gpt-4o-mini",
+  ai_system_prompt: "",
+  ai_welcome_message: "",
 }
 
 export default function AdminSettingsPage() {
@@ -337,6 +357,51 @@ export default function AdminSettingsPage() {
             value={settings.theme_radius}
             onChange={(e) => update("theme_radius", e.target.value)}
             placeholder="0.5"
+          />
+        </Labeled>
+      </Section>
+
+      <Section title="AI Concierge" icon={Sparkles}>
+        <Labeled label="Enabled">
+          <select
+            value={settings.ai_enabled || "true"}
+            onChange={(e) => update("ai_enabled", e.target.value)}
+            className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm"
+          >
+            <option value="true">On — floating concierge is active</option>
+            <option value="false">Off — API returns 503 and chat is hidden</option>
+          </select>
+        </Labeled>
+        <Labeled
+          label="Model"
+          hint="Provider-prefixed model string. Examples: openai/gpt-4o-mini, openai/gpt-4o, anthropic/claude-haiku-4-5. Requires the matching API key env var."
+        >
+          <Input
+            value={settings.ai_model}
+            onChange={(e) => update("ai_model", e.target.value)}
+            placeholder="openai/gpt-4o-mini"
+          />
+        </Labeled>
+        <Labeled
+          label="Welcome message"
+          hint="First line shown when a guest opens the concierge. Plain text."
+        >
+          <Input
+            value={settings.ai_welcome_message}
+            onChange={(e) => update("ai_welcome_message", e.target.value)}
+            placeholder="Hi! I'm your Galt House concierge. How can I help?"
+          />
+        </Labeled>
+        <Labeled
+          label="System prompt"
+          hint="Controls the concierge's personality, guardrails, and tool-use guidance. Supports {{hotel_name}}, {{tagline}}, {{address}}, {{phone}}, {{email}}, {{room_count}}, {{booking_url}} placeholders. Leave blank to use the built-in default."
+        >
+          <textarea
+            value={settings.ai_system_prompt}
+            onChange={(e) => update("ai_system_prompt", e.target.value)}
+            rows={14}
+            className="w-full px-3 py-2 rounded-md border border-border bg-background font-mono text-xs"
+            placeholder="Leave blank for the default prompt..."
           />
         </Labeled>
       </Section>

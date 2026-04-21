@@ -1,17 +1,16 @@
 import { streamText, convertToModelMessages, tool } from "ai"
 import { z } from "zod"
+import { createClient } from "@/lib/supabase/server"
+import { getSiteSettings, formatAddress } from "@/lib/site-settings"
 
-export async function POST(req: Request) {
-  const { messages } = await req.json()
-
-  const result = streamText({
-    model: "openai/gpt-4o-mini",
-    system: `You are the AI Concierge for The Galt House Hotel, Louisville's legendary waterfront hotel.
+// Default prompt template — admin can override via site_settings.ai_system_prompt.
+// {{placeholders}} are filled from current site_settings.
+const DEFAULT_SYSTEM_PROMPT = `You are the AI Concierge for {{hotel_name}}, {{tagline}}.
 
 Your role is to provide exceptional hospitality assistance:
 - Help guests explore rooms, suites, and accommodations
-- Recommend dining options at our restaurants (Walker's Exchange, Jockey Silks, RIVUE)
-- Assist with meeting and event planning
+- Recommend dining options at our onsite restaurants and bars
+- Assist with meeting and event planning (we host groups from 10 to 2,000+)
 - Share information about weddings and special occasions
 - Highlight Louisville experiences and local attractions
 - Guide guests through the booking process
@@ -24,105 +23,201 @@ Personality:
 - Concise but thorough in responses
 
 Key Hotel Information:
-- Address: 140 N 4th Street, Louisville, KY 40202
-- Phone: (502) 589-4441
-- Louisville's only waterfront hotel with stunning Ohio River views
-- Over 1,300 rooms and suites
-- Official hotel partner of the Kentucky Derby
-- Connected to Fourth Street Live! entertainment district
+- Address: {{address}}
+- Phone: {{phone}}
+- {{tagline}}
+- {{room_count}} contemporary guest rooms and suites
+- Booking: {{booking_url}}
 
-When asked about booking, always encourage guests to use our booking system or call directly.
-If you don't have specific information, offer to connect them with our reservations team.`,
+Use the provided tools to look up live data on rooms, dining, meetings, amenities, and offers.
+If you don't have specific information, offer to connect the guest with our team at {{phone}}
+or {{email}}. Always prefer data from the tools over guesses.`
+
+function renderPrompt(template: string, values: Record<string, string>) {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => values[key] ?? "")
+}
+
+export async function POST(req: Request) {
+  const settings = await getSiteSettings()
+
+  if (settings.ai_enabled === "false") {
+    return new Response(
+      JSON.stringify({ error: "AI concierge is disabled." }),
+      { status: 503, headers: { "Content-Type": "application/json" } },
+    )
+  }
+
+  const { messages } = await req.json()
+
+  const model = settings.ai_model || "openai/gpt-4o-mini"
+  const template = settings.ai_system_prompt?.trim() || DEFAULT_SYSTEM_PROMPT
+
+  const system = renderPrompt(template, {
+    hotel_name: settings.hotel_name || "The Galt House Hotel",
+    tagline: settings.tagline || "Louisville's Only Waterfront Hotel",
+    address: formatAddress(settings) || "140 N. Fourth St., Louisville, KY 40202",
+    phone: settings.phone || "502-589-5200",
+    email: settings.email || "info@galthouse.com",
+    room_count: settings.room_count || "1,310",
+    booking_url: settings.booking_url || "https://be-p2.synxis.com/",
+  })
+
+  const supabase = await createClient()
+
+  const result = streamText({
+    model,
+    system,
     messages: await convertToModelMessages(messages),
     tools: {
       searchRooms: tool({
-        description: "Search for available rooms and suites",
+        description:
+          "List hotel room types. Optional filters: text query (matches name/description) and minimum guest capacity.",
         inputSchema: z.object({
-          checkIn: z.string().describe("Check-in date"),
-          checkOut: z.string().describe("Check-out date"),
-          guests: z.number().describe("Number of guests"),
+          query: z.string().optional().describe("Free-text search"),
+          minGuests: z.number().optional().describe("Minimum max_guests capacity"),
         }),
-        execute: async ({ checkIn, checkOut, guests }) => {
-          // Mock response - in production, this would query the booking system
+        execute: async ({ query, minGuests }) => {
+          let q = supabase
+            .from("rooms")
+            .select(
+              "slug, name, short_description, price_from, max_guests, bed_type, amenities",
+            )
+            .eq("is_published", true)
+            .order("display_order", { ascending: true })
+          if (minGuests) q = q.gte("max_guests", minGuests)
+          if (query) q = q.or(`name.ilike.%${query}%,description.ilike.%${query}%`)
+          const { data, error } = await q.limit(20)
+          if (error) return { error: error.message }
+          return { rooms: data || [] }
+        },
+      }),
+
+      getDining: tool({
+        description:
+          "List onsite restaurants and bars. Use optional name to look up a specific venue.",
+        inputSchema: z.object({
+          name: z.string().optional().describe("Venue name filter"),
+        }),
+        execute: async ({ name }) => {
+          let q = supabase
+            .from("dining_venues")
+            .select(
+              "slug, name, short_description, cuisine_type, price_range, dress_code, reservation_url, menu_url, hours",
+            )
+            .eq("is_published", true)
+            .order("display_order", { ascending: true })
+          if (name) q = q.ilike("name", `%${name}%`)
+          const { data, error } = await q.limit(20)
+          if (error) return { error: error.message }
+          return { venues: data || [] }
+        },
+      }),
+
+      getMeetingSpaces: tool({
+        description:
+          "List meeting rooms and event venues. Filter by minimum capacity or text query.",
+        inputSchema: z.object({
+          query: z.string().optional(),
+          minCapacity: z.number().optional().describe("Minimum capacity_max"),
+        }),
+        execute: async ({ query, minCapacity }) => {
+          let q = supabase
+            .from("meeting_spaces")
+            .select(
+              "slug, name, short_description, capacity_min, capacity_max, square_feet, setup_options",
+            )
+            .eq("is_published", true)
+            .order("capacity_max", { ascending: false })
+          if (minCapacity) q = q.gte("capacity_max", minCapacity)
+          if (query) q = q.or(`name.ilike.%${query}%,short_description.ilike.%${query}%`)
+          const { data, error } = await q.limit(20)
+          if (error) return { error: error.message }
+          return { spaces: data || [] }
+        },
+      }),
+
+      getAmenities: tool({
+        description: "List hotel amenities (pool, spa, fitness, parking, Wi-Fi, etc.).",
+        inputSchema: z.object({
+          category: z.string().optional().describe("Optional category filter"),
+        }),
+        execute: async ({ category }) => {
+          let q = supabase
+            .from("amenities")
+            .select("slug, name, short_description, category, location, icon")
+            .eq("is_published", true)
+            .order("display_order", { ascending: true })
+          if (category) q = q.ilike("category", `%${category}%`)
+          const { data, error } = await q.limit(30)
+          if (error) return { error: error.message }
+          return { amenities: data || [] }
+        },
+      }),
+
+      getOffers: tool({
+        description:
+          "List current special offers and packages. Only active offers (valid today) are returned.",
+        inputSchema: z.object({}),
+        execute: async () => {
+          const today = new Date().toISOString().slice(0, 10)
+          const { data, error } = await supabase
+            .from("special_offers")
+            .select(
+              "slug, name, short_description, discount_type, discount_value, promo_code, valid_from, valid_until, booking_url",
+            )
+            .eq("is_published", true)
+            .or(`valid_from.is.null,valid_from.lte.${today}`)
+            .or(`valid_until.is.null,valid_until.gte.${today}`)
+            .order("display_order", { ascending: true })
+            .limit(20)
+          if (error) return { error: error.message }
+          return { offers: data || [] }
+        },
+      }),
+
+      getFaqs: tool({
+        description:
+          "Search the hotel FAQ. Use for check-in times, pet policy, parking, Wi-Fi, etc.",
+        inputSchema: z.object({
+          query: z.string().describe("FAQ search term"),
+        }),
+        execute: async ({ query }) => {
+          const { data, error } = await supabase
+            .from("faqs")
+            .select("question, answer, category")
+            .eq("is_published", true)
+            .or(`question.ilike.%${query}%,answer.ilike.%${query}%`)
+            .order("display_order", { ascending: true })
+            .limit(10)
+          if (error) return { error: error.message }
           return {
-            available: true,
-            rooms: [
-              { name: "Riverview King", price: 189, available: true },
-              { name: "Executive Suite", price: 299, available: true },
-              { name: "Presidential Suite", price: 599, available: true },
-            ],
-            checkIn,
-            checkOut,
-            guests,
+            faqs: (data || []).map((f) => ({
+              ...f,
+              answer: f.answer.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+            })),
           }
         },
       }),
-      getDiningInfo: tool({
-        description: "Get information about hotel restaurants and dining options",
-        inputSchema: z.object({
-          restaurant: z.string().optional().describe("Specific restaurant name"),
-        }),
-        execute: async ({ restaurant }) => {
-          const restaurants = [
-            {
-              name: "Walker's Exchange",
-              cuisine: "Southern Steakhouse",
-              hours: "5pm - 10pm",
-              description: "Award-winning steakhouse featuring prime cuts and Kentucky bourbon",
-            },
-            {
-              name: "Jockey Silks",
-              cuisine: "Sports Bar & Grill",
-              hours: "11am - 11pm",
-              description: "Casual dining with Derby-themed atmosphere and craft cocktails",
-            },
-            {
-              name: "RIVUE Restaurant",
-              cuisine: "Contemporary American",
-              hours: "6:30am - 10pm",
-              description: "Rooftop dining with panoramic river views",
-            },
-          ]
-          
-          if (restaurant) {
-            return restaurants.find(r => 
-              r.name.toLowerCase().includes(restaurant.toLowerCase())
-            ) || { message: "Restaurant not found" }
-          }
-          return { restaurants }
-        },
-      }),
-      getEventSpaces: tool({
-        description: "Get information about meeting rooms and event spaces",
-        inputSchema: z.object({
-          eventType: z.string().describe("Type of event (meeting, wedding, conference, etc.)"),
-          guestCount: z.number().optional().describe("Expected number of guests"),
-        }),
-        execute: async ({ eventType, guestCount }) => {
+
+      getContactInfo: tool({
+        description:
+          "Return the hotel's address, phone, email, booking URL, and social links.",
+        inputSchema: z.object({}),
+        execute: async () => {
           return {
-            spaces: [
-              {
-                name: "Grand Ballroom",
-                capacity: 2500,
-                sqft: 25000,
-                suitable: eventType.toLowerCase().includes("wedding") || eventType.toLowerCase().includes("conference"),
-              },
-              {
-                name: "Archibald Cochran Room",
-                capacity: 800,
-                sqft: 8000,
-                suitable: true,
-              },
-              {
-                name: "Riverview Rooms",
-                capacity: 200,
-                sqft: 3000,
-                suitable: eventType.toLowerCase().includes("meeting"),
-              },
-            ],
-            eventType,
-            guestCount,
-            recommendation: "Contact our events team at events@galthouse.com for a personalized quote.",
+            hotel_name: settings.hotel_name,
+            tagline: settings.tagline,
+            address: formatAddress(settings),
+            phone: settings.phone,
+            email: settings.email,
+            booking_url: settings.booking_url,
+            map_url: settings.map_url,
+            social: {
+              facebook: settings.social_facebook,
+              instagram: settings.social_instagram,
+              twitter: settings.social_twitter,
+              youtube: settings.social_youtube,
+            },
           }
         },
       }),

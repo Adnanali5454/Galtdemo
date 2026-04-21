@@ -45,6 +45,11 @@ const KEYS = [
   "theme_radius",
   // Documents
   "meetings_floor_plan_pdf",
+  // AI concierge
+  "ai_enabled",
+  "ai_model",
+  "ai_system_prompt",
+  "ai_welcome_message",
 ] as const
 
 export type SettingKey = (typeof KEYS)[number]
