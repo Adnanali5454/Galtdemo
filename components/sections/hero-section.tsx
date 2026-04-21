@@ -16,6 +16,9 @@ interface HeroSectionProps {
   height?: "full" | "large" | "medium"
   overlay?: "dark" | "light" | "gradient"
   children?: React.ReactNode
+  synxisBaseUrl?: string
+  synxisChainId?: string
+  synxisHotelId?: string
 }
 
 export function HeroSection({
@@ -27,6 +30,9 @@ export function HeroSection({
   height = "full",
   overlay = "gradient",
   children,
+  synxisBaseUrl,
+  synxisChainId,
+  synxisHotelId,
 }: HeroSectionProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [videoPlaying, setVideoPlaying] = useState(true)
@@ -147,7 +153,12 @@ export function HeroSection({
             transition={{ duration: 0.8, delay: 0.6 }}
           >
             {showBooking ? (
-              <BookingWidget className="max-w-4xl mx-auto" />
+              <BookingWidget
+                className="max-w-4xl mx-auto"
+                synxisBaseUrl={synxisBaseUrl}
+                synxisChainId={synxisChainId}
+                synxisHotelId={synxisHotelId}
+              />
             ) : (
               children
             )}

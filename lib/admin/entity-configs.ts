@@ -258,6 +258,40 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     ],
   },
 
+  reservations: {
+    table: "reservations",
+    title: "Reservations",
+    singular: "Reservation",
+    nameField: "guest_name",
+    listFields: ["guest_name", "guest_email", "check_in", "check_out", "status"],
+    orderBy: { column: "created_at", ascending: false },
+    fields: [
+      { key: "guest_name", label: "Guest name", type: "text" },
+      { key: "guest_email", label: "Guest email", type: "text" },
+      { key: "guest_phone", label: "Guest phone", type: "text" },
+      { key: "check_in", label: "Check-in", type: "date" },
+      { key: "check_out", label: "Check-out", type: "date" },
+      { key: "adults", label: "Adults", type: "number" },
+      { key: "children", label: "Children", type: "number" },
+      { key: "room_slug", label: "Room slug (if any)", type: "text" },
+      { key: "promo_code", label: "Promo code", type: "text" },
+      {
+        key: "status",
+        label: "Status",
+        type: "select",
+        options: [
+          { value: "initiated", label: "Initiated (click-through logged)" },
+          { value: "confirmed", label: "Confirmed (Synxis reference received)" },
+          { value: "cancelled", label: "Cancelled" },
+          { value: "no_show", label: "No-show" },
+        ],
+      },
+      { key: "synxis_confirmation", label: "Synxis confirmation #", type: "text" },
+      { key: "source", label: "Source", type: "text", hint: "e.g. synxis_deeplink, mcp_ai, manual" },
+      { key: "notes", label: "Notes", type: "textarea" },
+    ],
+  },
+
   lightboxes: {
     table: "lightboxes",
     title: "Lightboxes",

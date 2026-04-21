@@ -11,26 +11,61 @@ import { cn } from "@/lib/utils"
 interface BookingWidgetProps {
   variant?: "hero" | "compact" | "sidebar"
   className?: string
+  // Synxis deep-link config. Defaults to Galt House production IDs.
+  synxisBaseUrl?: string
+  synxisChainId?: string
+  synxisHotelId?: string
 }
 
-export function BookingWidget({ variant = "hero", className }: BookingWidgetProps) {
+export function BookingWidget({
+  variant = "hero",
+  className,
+  synxisBaseUrl = "https://be-p2.synxis.com",
+  synxisChainId = "5136",
+  synxisHotelId = "88509",
+}: BookingWidgetProps) {
   const [checkIn, setCheckIn] = useState<Date>()
   const [checkOut, setCheckOut] = useState<Date>()
   const [guests, setGuests] = useState({ adults: 2, children: 0, rooms: 1 })
   const [guestsOpen, setGuestsOpen] = useState(false)
 
-  const handleBooking = () => {
-    // Synexis integration placeholder - will redirect to booking engine
-    const params = new URLSearchParams({
-      checkIn: checkIn ? format(checkIn, "yyyy-MM-dd") : "",
-      checkOut: checkOut ? format(checkOut, "yyyy-MM-dd") : "",
-      adults: guests.adults.toString(),
-      children: guests.children.toString(),
-      rooms: guests.rooms.toString(),
+  const handleBooking = async () => {
+    const arrive = checkIn ? format(checkIn, "yyyy-MM-dd") : ""
+    const depart = checkOut ? format(checkOut, "yyyy-MM-dd") : ""
+
+    // Log the click-through so ops can see demand. Fire-and-forget;
+    // never block the user if the log call fails.
+    try {
+      await fetch("/api/reservations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: "synxis_deeplink",
+          check_in: arrive || null,
+          check_out: depart || null,
+          adults: guests.adults,
+          children: guests.children,
+        }),
+      })
+    } catch {
+      // ignore — booking must still proceed
+    }
+
+    const base = synxisBaseUrl.replace(/\/$/, "")
+    const search = new URLSearchParams({
+      hotel: synxisHotelId,
+      chain: synxisChainId,
+      level: "hotel",
+      locale: "en-US",
+      currency: "USD",
     })
-    
-    // Placeholder URL for Synexis - replace with actual booking URL
-    window.open(`https://booking.galthouse.com?${params.toString()}`, "_blank")
+    if (arrive) search.set("arrive", arrive)
+    if (depart) search.set("depart", depart)
+    search.set("adult", String(guests.adults))
+    search.set("child", String(guests.children))
+    search.set("rooms", String(guests.rooms))
+
+    window.open(`${base}/?${search.toString()}`, "_blank")
   }
 
   if (variant === "compact") {

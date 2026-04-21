@@ -228,6 +228,9 @@ export default async function HomePage() {
         backgroundImage={heroImage}
         backgroundVideo={heroVideo}
         showBooking={true}
+        synxisBaseUrl={settings.booking_url || undefined}
+        synxisChainId={settings.synexis_chain_id || undefined}
+        synxisHotelId={settings.synexis_hotel_id || undefined}
       />
 
       {/* Stats Bar */}

@@ -27,6 +27,7 @@ import {
   ExternalLink,
   ListOrdered,
   PanelTop,
+  BookOpen,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -68,6 +69,10 @@ const navGroups: NavGroup[] = [
       { name: "Meeting spaces", href: "/admin/meetings", icon: Calendar },
       { name: "Wedding packages", href: "/admin/weddings", icon: Heart },
     ],
+  },
+  {
+    label: "Operations",
+    items: [{ name: "Reservations", href: "/admin/reservations", icon: BookOpen }],
   },
   {
     label: "Marketing",
