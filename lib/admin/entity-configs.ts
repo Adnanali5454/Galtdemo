@@ -225,6 +225,50 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     ],
   },
 
+  navigation: {
+    table: "nav_items",
+    title: "Navigation",
+    singular: "Nav item",
+    nameField: "label",
+    listFields: ["menu", "label", "href", "display_order", "is_visible"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      {
+        key: "menu",
+        label: "Menu",
+        type: "select",
+        required: true,
+        options: [
+          { value: "header", label: "Header (primary nav)" },
+          { value: "footer_stay", label: "Footer — Stay column" },
+          { value: "footer_dine", label: "Footer — Dine column" },
+          { value: "footer_events", label: "Footer — Events column" },
+          { value: "footer_about", label: "Footer — About column" },
+        ],
+      },
+      { key: "label", label: "Label", type: "text", required: true },
+      { key: "href", label: "Link URL", type: "text", required: true, hint: "Internal path like /rooms, or a full URL for external links." },
+      {
+        key: "open_in_new_tab",
+        label: "Open in new tab",
+        type: "checkbox",
+        hint: "Usually on for external links.",
+      },
+      {
+        key: "is_visible",
+        label: "Visible",
+        type: "checkbox",
+        hint: "Hide without deleting.",
+      },
+      {
+        key: "display_order",
+        label: "Display order",
+        type: "number",
+        hint: "Lower values appear first within the same menu.",
+      },
+    ],
+  },
+
   weddings: {
     table: "wedding_packages",
     title: "Wedding packages",

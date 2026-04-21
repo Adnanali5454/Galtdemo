@@ -25,6 +25,7 @@ import {
   FileText,
   HelpCircle,
   ExternalLink,
+  ListOrdered,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -73,7 +74,10 @@ const navGroups: NavGroup[] = [
   },
   {
     label: "Configure",
-    items: [{ name: "Site settings", href: "/admin/settings", icon: Settings }],
+    items: [
+      { name: "Navigation", href: "/admin/navigation", icon: ListOrdered },
+      { name: "Site settings", href: "/admin/settings", icon: Settings },
+    ],
   },
 ]
 

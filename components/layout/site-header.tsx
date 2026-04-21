@@ -7,16 +7,18 @@ import { Menu, X, ChevronDown, Search, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { SiteSettings } from "@/lib/site-settings"
+import type { SiteNav } from "@/lib/nav"
 
 type DiningLink = { slug: string; name: string }
 
 interface SiteHeaderProps {
   settings: SiteSettings
   diningNav: DiningLink[]
+  siteNav: SiteNav
   onOpenAI?: () => void
 }
 
-export function SiteHeader({ settings, diningNav, onOpenAI }: SiteHeaderProps) {
+export function SiteHeader({ settings, diningNav, siteNav, onOpenAI }: SiteHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
@@ -35,32 +37,41 @@ export function SiteHeader({ settings, diningNav, onOpenAI }: SiteHeaderProps) {
     setOpenDropdown(null)
   }, [pathname])
 
-  const diningChildren: { name: string; href: string }[] = [
+  // Navigation comes from nav_items (admin-editable). If the header menu
+  // is empty (e.g. fresh DB), fall back to a sensible default so nothing
+  // breaks for a first-time install.
+  const diningChildren: { name: string; href: string; newTab?: boolean }[] = [
     { name: "All Restaurants", href: "/dining" },
     ...diningNav.slice(0, 6).map((d) => ({ name: d.name, href: `/dining/${d.slug}` })),
   ]
 
-  const navigation = [
-    { name: "Rooms", href: "/rooms" },
-    {
-      name: "Dine & Drink",
-      href: "/dining",
-      children: diningChildren,
-    },
-    {
-      name: "Events",
-      href: "/meetings",
-      children: [
-        { name: "Meetings & Conferences", href: "/meetings" },
-        { name: "Weddings", href: "/weddings" },
-        { name: "Social Events", href: "/events" },
-      ],
-    },
-    { name: "Experiences", href: "/experiences" },
-    { name: "Amenities", href: "/amenities" },
-    { name: "Offers", href: "/offers" },
-    { name: "Gallery", href: "/gallery" },
-  ]
+  const headerItems =
+    siteNav.header.length > 0
+      ? siteNav.header.map((it) => ({
+          name: it.label,
+          href: it.href,
+          newTab: it.open_in_new_tab,
+          // auto-attach the dining dropdown for /dining so the header still
+          // surfaces restaurants without per-row menu config.
+          children: it.href === "/dining" ? diningChildren : undefined,
+        }))
+      : [
+          { name: "Rooms", href: "/rooms" },
+          { name: "Dining", href: "/dining", children: diningChildren },
+          { name: "Meetings", href: "/meetings" },
+          { name: "Weddings", href: "/weddings" },
+          { name: "Experiences", href: "/experiences" },
+          { name: "Amenities", href: "/amenities" },
+          { name: "Offers", href: "/offers" },
+          { name: "Gallery", href: "/gallery" },
+        ]
+
+  const navigation: {
+    name: string
+    href: string
+    newTab?: boolean
+    children?: { name: string; href: string; newTab?: boolean }[]
+  }[] = headerItems
 
   const brand = settings.hotel_name || "The Galt House"
   const city = settings.address_city || "Louisville"
@@ -116,24 +127,38 @@ export function SiteHeader({ settings, diningNav, onOpenAI }: SiteHeaderProps) {
                 onMouseEnter={() => item.children && setOpenDropdown(item.name)}
                 onMouseLeave={() => setOpenDropdown(null)}
               >
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "px-4 py-2 text-sm font-medium tracking-wide transition-all flex items-center gap-1 animated-underline",
-                    isScrolled ? "text-navy hover:text-gold" : "text-white hover:text-gold",
-                    pathname === item.href && "text-gold"
-                  )}
-                >
-                  {item.name}
-                  {item.children && (
-                    <ChevronDown
-                      className={cn(
-                        "w-3 h-3 transition-transform",
-                        openDropdown === item.name && "rotate-180"
-                      )}
-                    />
-                  )}
-                </Link>
+                {item.newTab ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      "px-4 py-2 text-sm font-medium tracking-wide transition-all flex items-center gap-1 animated-underline",
+                      isScrolled ? "text-navy hover:text-gold" : "text-white hover:text-gold",
+                    )}
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className={cn(
+                      "px-4 py-2 text-sm font-medium tracking-wide transition-all flex items-center gap-1 animated-underline",
+                      isScrolled ? "text-navy hover:text-gold" : "text-white hover:text-gold",
+                      pathname === item.href && "text-gold",
+                    )}
+                  >
+                    {item.name}
+                    {item.children && (
+                      <ChevronDown
+                        className={cn(
+                          "w-3 h-3 transition-transform",
+                          openDropdown === item.name && "rotate-180",
+                        )}
+                      />
+                    )}
+                  </Link>
+                )}
 
                 {/* Dropdown */}
                 {item.children && (

@@ -3,15 +3,17 @@ import { MapPin, Phone, Mail, Facebook, Instagram, Twitter, Youtube } from "luci
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { type SiteSettings, telHref } from "@/lib/site-settings"
+import type { SiteNav } from "@/lib/nav"
 
 type DiningLink = { slug: string; name: string }
 
 interface SiteFooterProps {
   settings: SiteSettings
   diningNav: DiningLink[]
+  siteNav: SiteNav
 }
 
-export function SiteFooter({ settings, diningNav }: SiteFooterProps) {
+export function SiteFooter({ settings, diningNav, siteNav }: SiteFooterProps) {
   const brand = settings.hotel_name || "The Galt House"
   const tagline = settings.tagline || "Louisville's Waterfront Hotel"
   const addr1 = settings.address_line1 || ""
@@ -38,29 +40,40 @@ export function SiteFooter({ settings, diningNav }: SiteFooterProps) {
     { name: "YouTube", icon: Youtube, href: settings.social_youtube },
   ].filter((s): s is { name: string; icon: typeof Facebook; href: string } => Boolean(s.href))
 
+  // Each footer column is admin-editable via nav_items. Fall back to
+  // a defensible default list if the DB has no rows for that menu yet.
+  function colOrDefault(
+    rows: SiteNav[keyof SiteNav] | undefined,
+    fallback: { name: string; href: string; newTab?: boolean }[],
+  ) {
+    if (rows && rows.length)
+      return rows.map((r) => ({ name: r.label, href: r.href, newTab: r.open_in_new_tab }))
+    return fallback
+  }
+
   const footerLinks = {
-    stay: [
+    stay: colOrDefault(siteNav.footer_stay, [
       { name: "Rooms & Suites", href: "/rooms" },
       { name: "Special Offers", href: "/offers" },
       { name: "Book Your Stay", href: "/booking" },
       { name: "Stay Packages", href: "/stay" },
-    ],
-    dine: [
+    ]),
+    dine: colOrDefault(siteNav.footer_dine, [
       { name: "All Restaurants", href: "/dining" },
       ...diningNav.slice(0, 3).map((d) => ({ name: d.name, href: `/dining/${d.slug}` })),
-    ],
-    events: [
+    ]),
+    events: colOrDefault(siteNav.footer_events, [
       { name: "Meetings", href: "/meetings" },
       { name: "Weddings", href: "/weddings" },
       { name: "Social Events", href: "/events" },
       { name: "Request Proposal", href: "/meetings-rfp" },
-    ],
-    about: [
+    ]),
+    about: colOrDefault(siteNav.footer_about, [
       { name: "Our Story", href: "/our-hotel" },
       { name: "Photo Gallery", href: "/gallery" },
       { name: "Careers", href: "/careers" },
       { name: "Contact Us", href: "/contact" },
-    ],
+    ]),
   }
 
   return (
