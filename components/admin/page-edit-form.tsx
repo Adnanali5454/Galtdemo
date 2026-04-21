@@ -7,6 +7,8 @@ import { Loader2, Save } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { BlockEditor } from "@/components/admin/block-editor"
+import type { PageBlock } from "@/components/page-blocks/page-renderer"
 
 type PageRow = {
   id: string
@@ -29,23 +31,12 @@ export function PageEditForm({ page }: { page: PageRow }) {
   const [heroTitle, setHeroTitle] = useState(page.hero_title || "")
   const [heroSubtitle, setHeroSubtitle] = useState(page.hero_subtitle || "")
   const [isPublished, setIsPublished] = useState(page.is_published)
-  const [contentJson, setContentJson] = useState(
-    JSON.stringify(page.content ?? [], null, 2),
-  )
-  const [jsonError, setJsonError] = useState<string | null>(null)
+  const [blocks, setBlocks] = useState<PageBlock[]>(() => {
+    const raw = page.content
+    return Array.isArray(raw) ? (raw as PageBlock[]) : []
+  })
 
   async function handleSave() {
-    let parsedContent: unknown
-    try {
-      parsedContent = JSON.parse(contentJson)
-      if (!Array.isArray(parsedContent)) throw new Error("Content must be an array of blocks")
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err)
-      setJsonError(msg)
-      toast.error(`Content JSON is invalid: ${msg}`)
-      return
-    }
-    setJsonError(null)
     setSaving(true)
     try {
       const supabase = createClient()
@@ -57,7 +48,7 @@ export function PageEditForm({ page }: { page: PageRow }) {
           hero_image: heroImage || null,
           hero_title: heroTitle || null,
           hero_subtitle: heroSubtitle || null,
-          content: parsedContent,
+          content: blocks,
           is_published: isPublished,
         })
         .eq("id", page.id)
@@ -107,18 +98,10 @@ export function PageEditForm({ page }: { page: PageRow }) {
         </Field>
 
         <Field
-          label="Content blocks (JSON)"
-          hint="Array of blocks. Each block: { type: 'hero' | 'rich_text' | 'image' | 'image_grid' | 'cta' | 'divider', ...props }."
+          label="Content blocks"
+          hint="Reorder, add, or remove blocks. The public page renders these in order."
         >
-          <textarea
-            value={contentJson}
-            onChange={(e) => setContentJson(e.target.value)}
-            rows={20}
-            className="w-full px-3 py-2 rounded-md border border-border bg-background font-mono text-xs"
-          />
-          {jsonError ? (
-            <p className="text-destructive text-xs mt-1">Invalid JSON: {jsonError}</p>
-          ) : null}
+          <BlockEditor value={blocks} onChange={setBlocks} />
         </Field>
       </div>
 

@@ -1,0 +1,252 @@
+// Field configs for every admin entity CRUD. Each config drives the list
+// table and the edit form via shared <EntityTable> / <EntityForm> components.
+
+export type FieldType =
+  | "text"
+  | "textarea"
+  | "url"
+  | "number"
+  | "date"
+  | "checkbox"
+  | "image_url"
+  | "json"
+  | "select"
+
+export interface FieldDef {
+  key: string
+  label: string
+  type: FieldType
+  hint?: string
+  required?: boolean
+  options?: { value: string; label: string }[] // for select
+  listColumn?: boolean // show in list table
+  listLabel?: string // column label if different from label
+}
+
+export interface EntityConfig {
+  table: string
+  title: string
+  singular: string
+  // Natural display field used for delete confirms + page titles
+  nameField: string
+  // Fields shown in list table (in order)
+  listFields: string[]
+  // All editable fields
+  fields: FieldDef[]
+  // Default ORDER BY for list
+  orderBy?: { column: string; ascending?: boolean }
+}
+
+const commonFlags: FieldDef[] = [
+  {
+    key: "is_published",
+    label: "Published",
+    type: "checkbox",
+    hint: "Uncheck to hide from the public site.",
+  },
+  {
+    key: "is_featured",
+    label: "Featured",
+    type: "checkbox",
+    hint: "Featured items may be highlighted on the homepage.",
+  },
+  {
+    key: "display_order",
+    label: "Display order",
+    type: "number",
+    hint: "Lower values appear first.",
+  },
+]
+
+export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
+  dining: {
+    table: "dining_venues",
+    title: "Dining venues",
+    singular: "Dining venue",
+    nameField: "name",
+    listFields: ["name", "cuisine_type", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true, hint: "URL slug (e.g. walkers-exchange)" },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      { key: "cuisine_type", label: "Cuisine type", type: "text" },
+      { key: "price_range", label: "Price range", type: "text", hint: "$, $$, $$$, $$$$" },
+      { key: "dress_code", label: "Dress code", type: "text" },
+      { key: "reservation_url", label: "Reservation URL", type: "url" },
+      { key: "menu_url", label: "Menu URL", type: "url" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "hours", label: "Hours (JSON)", type: "json", hint: "e.g. {\"mon\":\"5pm-10pm\"}" },
+      { key: "images", label: "Gallery images (JSON array of URLs)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+
+  amenities: {
+    table: "amenities",
+    title: "Amenities",
+    singular: "Amenity",
+    nameField: "name",
+    listFields: ["name", "category", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      { key: "category", label: "Category", type: "text" },
+      { key: "icon", label: "Icon name", type: "text", hint: "Lucide icon name, e.g. 'waves'." },
+      { key: "location", label: "Location", type: "text" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "hours", label: "Hours (JSON)", type: "json" },
+      { key: "images", label: "Images (JSON array)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+
+  experiences: {
+    table: "experiences",
+    title: "Experiences",
+    singular: "Experience",
+    nameField: "name",
+    listFields: ["name", "category", "price_from", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      { key: "category", label: "Category", type: "text" },
+      { key: "duration", label: "Duration", type: "text" },
+      { key: "price_from", label: "Starting price ($)", type: "number" },
+      { key: "location", label: "Location", type: "text" },
+      { key: "availability", label: "Availability", type: "text" },
+      { key: "booking_url", label: "Booking URL", type: "url" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "images", label: "Images (JSON array)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+
+  offers: {
+    table: "special_offers",
+    title: "Special offers",
+    singular: "Offer",
+    nameField: "name",
+    listFields: ["name", "promo_code", "valid_until", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      {
+        key: "discount_type",
+        label: "Discount type",
+        type: "select",
+        options: [
+          { value: "percentage", label: "Percentage (%)" },
+          { value: "fixed", label: "Fixed amount ($)" },
+          { value: "package", label: "Package inclusion" },
+        ],
+      },
+      { key: "discount_value", label: "Discount value", type: "number" },
+      { key: "promo_code", label: "Promo code", type: "text" },
+      { key: "valid_from", label: "Valid from", type: "date" },
+      { key: "valid_until", label: "Valid until", type: "date" },
+      { key: "terms_conditions", label: "Terms & conditions", type: "textarea" },
+      { key: "booking_url", label: "Booking URL", type: "url" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "images", label: "Images (JSON array)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+
+  testimonials: {
+    table: "testimonials",
+    title: "Testimonials",
+    singular: "Testimonial",
+    nameField: "guest_name",
+    listFields: ["guest_name", "guest_location", "rating", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "guest_name", label: "Guest name", type: "text", required: true },
+      { key: "guest_title", label: "Guest title", type: "text" },
+      { key: "guest_location", label: "Guest location", type: "text" },
+      { key: "content", label: "Testimonial content", type: "textarea", required: true },
+      { key: "rating", label: "Rating (1-5)", type: "number" },
+      { key: "stay_date", label: "Stay date", type: "date" },
+      { key: "room_type", label: "Room type", type: "text" },
+      { key: "avatar_url", label: "Avatar URL", type: "image_url" },
+      ...commonFlags,
+    ],
+  },
+
+  faqs: {
+    table: "faqs",
+    title: "FAQs",
+    singular: "FAQ",
+    nameField: "question",
+    listFields: ["question", "category", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "question", label: "Question", type: "text", required: true },
+      { key: "answer", label: "Answer (HTML allowed)", type: "textarea", required: true },
+      { key: "category", label: "Category", type: "text" },
+      { key: "is_published", label: "Published", type: "checkbox" },
+      { key: "display_order", label: "Display order", type: "number" },
+    ],
+  },
+
+  meetings: {
+    table: "meeting_spaces",
+    title: "Meeting spaces",
+    singular: "Meeting space",
+    nameField: "name",
+    listFields: ["name", "capacity_max", "square_feet", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      { key: "capacity_min", label: "Minimum capacity", type: "number" },
+      { key: "capacity_max", label: "Maximum capacity", type: "number" },
+      { key: "square_feet", label: "Square feet", type: "number" },
+      { key: "setup_options", label: "Setup options (JSON array)", type: "json" },
+      { key: "amenities", label: "Amenities (JSON array)", type: "json" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "floor_plan_image", label: "Floor plan image URL", type: "image_url" },
+      { key: "images", label: "Images (JSON array)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+
+  weddings: {
+    table: "wedding_packages",
+    title: "Wedding packages",
+    singular: "Wedding package",
+    nameField: "name",
+    listFields: ["name", "price_from", "guest_count_max", "is_published"],
+    orderBy: { column: "display_order", ascending: true },
+    fields: [
+      { key: "slug", label: "Slug", type: "text", required: true },
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "short_description", label: "Short description", type: "textarea" },
+      { key: "description", label: "Long description", type: "textarea" },
+      { key: "price_from", label: "Starting price ($)", type: "number" },
+      { key: "guest_count_min", label: "Minimum guests", type: "number" },
+      { key: "guest_count_max", label: "Maximum guests", type: "number" },
+      { key: "includes", label: "Package includes (JSON array)", type: "json" },
+      { key: "venues", label: "Venues (JSON array)", type: "json" },
+      { key: "featured_image", label: "Featured image URL", type: "image_url" },
+      { key: "images", label: "Images (JSON array)", type: "json" },
+      ...commonFlags,
+    ],
+  },
+}
+
+export function getEntityConfig(key: string): EntityConfig | null {
+  return ENTITY_CONFIGS[key] || null
+}
