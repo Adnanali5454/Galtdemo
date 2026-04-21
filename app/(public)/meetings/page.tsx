@@ -19,6 +19,7 @@ import {
 import Link from "next/link"
 import Image from "next/image"
 import { RoomPlaceholder } from "@/components/meetings/room-placeholder"
+import { RfpForm } from "@/components/forms/rfp-form"
 import { stripHtml } from "@/lib/text"
 import type { Metadata } from "next"
 
@@ -292,85 +293,11 @@ export default async function MeetingsPage() {
           />
           
           <div className="p-8 rounded-2xl bg-card border border-border/50">
-            <form className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Name *</label>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                    placeholder="Your name"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Company</label>
-                  <input
-                    type="text"
-                    className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                    placeholder="Company name"
-                  />
-                </div>
-              </div>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Email *</label>
-                  <input
-                    type="email"
-                    className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                    placeholder="your@email.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Phone</label>
-                  <input
-                    type="tel"
-                    className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
-                    placeholder="(555) 000-0000"
-                  />
-                </div>
-              </div>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Event Type</label>
-                  <select className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
-                    <option>Conference</option>
-                    <option>Meeting</option>
-                    <option>Gala / Reception</option>
-                    <option>Trade Show</option>
-                    <option>Other</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Expected Attendance</label>
-                  <select className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
-                    <option>1-50</option>
-                    <option>51-100</option>
-                    <option>101-250</option>
-                    <option>251-500</option>
-                    <option>500+</option>
-                  </select>
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm font-medium mb-2">Event Details</label>
-                <textarea
-                  rows={4}
-                  className="w-full px-4 py-3 rounded-xl bg-background border border-border focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
-                  placeholder="Tell us about your event..."
-                />
-              </div>
-              
-              <button
-                type="submit"
-                className="w-full px-6 py-4 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors font-medium"
-              >
-                Submit Request
-              </button>
-            </form>
-            
+            <RfpForm
+              formType="meetings_rfp"
+              eventTypes={["Conference", "Meeting", "Gala / Reception", "Trade Show", "Other"]}
+            />
+
             <div className="mt-8 pt-8 border-t border-border">
               <p className="text-sm text-muted-foreground text-center mb-4">Or contact us directly:</p>
               <div className="flex flex-wrap justify-center gap-6">

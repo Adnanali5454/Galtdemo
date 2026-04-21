@@ -258,6 +258,49 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
     ],
   },
 
+  inbox: {
+    table: "form_submissions",
+    title: "Form submissions",
+    singular: "Submission",
+    nameField: "email",
+    listFields: ["form_type", "name", "email", "is_read"],
+    orderBy: { column: "created_at", ascending: false },
+    fields: [
+      {
+        key: "form_type",
+        label: "Form type",
+        type: "select",
+        options: [
+          { value: "contact", label: "Contact form" },
+          { value: "meetings_rfp", label: "Meetings RFP" },
+          { value: "wedding_rfp", label: "Wedding RFP" },
+          { value: "newsletter", label: "Newsletter subscription" },
+          { value: "careers", label: "Careers / Job inquiry" },
+          { value: "custom", label: "Custom" },
+        ],
+      },
+      { key: "name", label: "Name", type: "text" },
+      { key: "email", label: "Email", type: "text" },
+      { key: "phone", label: "Phone", type: "text" },
+      { key: "company", label: "Company", type: "text" },
+      { key: "message", label: "Message", type: "textarea" },
+      { key: "data", label: "Extra fields (JSON)", type: "json" },
+      { key: "page_path", label: "Submitted from", type: "text" },
+      { key: "is_read", label: "Read", type: "checkbox" },
+      {
+        key: "status",
+        label: "Status",
+        type: "select",
+        options: [
+          { value: "new", label: "New" },
+          { value: "in_progress", label: "In progress" },
+          { value: "resolved", label: "Resolved" },
+          { value: "spam", label: "Spam" },
+        ],
+      },
+    ],
+  },
+
   reservations: {
     table: "reservations",
     title: "Reservations",

@@ -28,6 +28,7 @@ import {
   ListOrdered,
   PanelTop,
   BookOpen,
+  Inbox,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -72,7 +73,10 @@ const navGroups: NavGroup[] = [
   },
   {
     label: "Operations",
-    items: [{ name: "Reservations", href: "/admin/reservations", icon: BookOpen }],
+    items: [
+      { name: "Reservations", href: "/admin/reservations", icon: BookOpen },
+      { name: "Inbox", href: "/admin/inbox", icon: Inbox },
+    ],
   },
   {
     label: "Marketing",
