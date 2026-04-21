@@ -5,6 +5,7 @@ import { Loader2, Upload, Link as LinkIcon, X } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { isVideoUrl, isEmbedVideoUrl, embedUrlFor } from "@/lib/media"
 
 // Uploader for images (and PDFs where appropriate).
 // Can be used as a drop-in replacement for a plain URL input.
@@ -74,12 +75,29 @@ export function ImageUpload({
     <div className="space-y-2">
       {value ? (
         <div className="relative inline-block">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={value}
-            alt=""
-            className="h-32 w-auto max-w-full rounded-md border border-border object-cover bg-muted"
-          />
+          {isVideoUrl(value) ? (
+            <video
+              src={value}
+              className="h-32 w-auto max-w-full rounded-md border border-border object-cover bg-muted"
+              muted
+              playsInline
+              controls
+            />
+          ) : isEmbedVideoUrl(value) ? (
+            <iframe
+              src={embedUrlFor(value) || value}
+              className="h-32 w-56 rounded-md border border-border bg-muted"
+              allow="autoplay; encrypted-media"
+              title="Video preview"
+            />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={value}
+              alt=""
+              className="h-32 w-auto max-w-full rounded-md border border-border object-cover bg-muted"
+            />
+          )}
           <button
             type="button"
             onClick={clear}
@@ -109,7 +127,7 @@ export function ImageUpload({
         <div className="flex flex-col items-center gap-2">
           <Upload className="h-5 w-5 text-muted-foreground" />
           <div className="text-xs text-muted-foreground">
-            Drop an image here, or
+            {accept.includes("video") ? "Drop media here, or" : "Drop an image here, or"}
           </div>
           <div className="flex flex-wrap items-center gap-2 justify-center">
             <Button
@@ -128,7 +146,7 @@ export function ImageUpload({
               ) : (
                 <>
                   <Upload className="h-3 w-3" />
-                  {value ? "Replace image" : "Choose file"}
+                  {value ? "Replace" : "Choose file"}
                 </>
               )}
             </Button>

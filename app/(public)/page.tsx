@@ -188,6 +188,7 @@ export default async function HomePage() {
   const heroImage =
     settings.home_hero_image ||
     "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1920&q=80"
+  const heroVideo = settings.home_hero_video || undefined
   const aboutImg1 = settings.home_about_image_1
   const aboutImg2 = settings.home_about_image_2
   const aboutImg3 = settings.home_about_image_3
@@ -225,6 +226,7 @@ export default async function HomePage() {
           "Experience unparalleled hospitality where Kentucky bourbon heritage meets contemporary luxury on the banks of the Ohio River."
         }
         backgroundImage={heroImage}
+        backgroundVideo={heroVideo}
         showBooking={true}
       />
 

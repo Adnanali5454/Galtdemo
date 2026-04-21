@@ -1,10 +1,12 @@
 import Image from "next/image"
+import { isVideoUrl, isEmbedVideoUrl, embedUrlFor } from "@/lib/media"
 
 export type PageBlock =
-  | { type: "hero"; heading?: string; subheading?: string; image?: string | null }
+  | { type: "hero"; heading?: string; subheading?: string; image?: string | null; video?: string | null }
   | { type: "rich_text"; html: string }
   | { type: "image"; src: string; alt?: string }
   | { type: "image_grid"; images: { src: string; alt?: string }[] }
+  | { type: "video"; src: string; caption?: string; autoplay?: boolean; loop?: boolean; muted?: boolean; poster?: string }
   | { type: "cta"; heading?: string; body?: string; button_text?: string; button_url?: string }
   | { type: "divider" }
 
@@ -23,15 +25,26 @@ function Block({ block, first }: { block: PageBlock; first: boolean }) {
     case "hero":
       return (
         <section className="relative w-full">
-          {block.image ? (
+          {block.video || block.image ? (
             <div className="relative aspect-[21/9] w-full overflow-hidden bg-muted">
-              {/* Using plain img so arbitrary remote/storage URLs don't trip next/image */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={block.image}
-                alt={block.heading || ""}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              {block.video ? (
+                <video
+                  src={block.video}
+                  className="absolute inset-0 h-full w-full object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  poster={block.image || undefined}
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={block.image!}
+                  alt={block.heading || ""}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
               <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-12 text-white">
                 {block.heading ? (
@@ -88,19 +101,66 @@ function Block({ block, first }: { block: PageBlock; first: boolean }) {
       return (
         <section className="mx-auto max-w-6xl px-4 py-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {block.images.map((img, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={i}
-                src={img.src}
-                alt={img.alt || ""}
-                className="w-full aspect-[4/3] object-cover rounded-md shadow-sm"
-                loading="lazy"
-              />
-            ))}
+            {block.images.map((img, i) => {
+              if (isVideoUrl(img.src)) {
+                return (
+                  <video
+                    key={i}
+                    src={img.src}
+                    className="w-full aspect-[4/3] object-cover rounded-md shadow-sm"
+                    controls
+                    playsInline
+                    muted
+                  />
+                )
+              }
+              return (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={i}
+                  src={img.src}
+                  alt={img.alt || ""}
+                  className="w-full aspect-[4/3] object-cover rounded-md shadow-sm"
+                  loading="lazy"
+                />
+              )
+            })}
           </div>
         </section>
       )
+
+    case "video": {
+      const embed = isEmbedVideoUrl(block.src) ? embedUrlFor(block.src) : null
+      return (
+        <section className="mx-auto max-w-5xl px-4 py-6">
+          <div className="aspect-video rounded-xl overflow-hidden bg-muted shadow-sm">
+            {embed ? (
+              <iframe
+                src={embed}
+                className="w-full h-full"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+                title={block.caption || "Video"}
+              />
+            ) : (
+              <video
+                src={block.src}
+                className="w-full h-full object-cover"
+                controls
+                playsInline
+                autoPlay={block.autoplay}
+                loop={block.loop}
+                muted={block.muted || block.autoplay}
+                poster={block.poster}
+              />
+            )}
+          </div>
+          {block.caption ? (
+            <p className="mt-2 text-sm text-muted-foreground text-center">{block.caption}</p>
+          ) : null}
+        </section>
+      )
+    }
 
     case "cta":
       return (

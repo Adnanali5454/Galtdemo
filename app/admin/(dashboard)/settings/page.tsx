@@ -52,6 +52,9 @@ type Settings = {
   logo_url: string
   favicon_url: string
   og_image_url: string
+  // Homepage hero
+  home_hero_image: string
+  home_hero_video: string
   // Theme — color overrides (empty = use default)
   theme_primary: string
   theme_secondary: string
@@ -98,6 +101,8 @@ const DEFAULTS: Settings = {
   logo_url: "",
   favicon_url: "",
   og_image_url: "",
+  home_hero_image: "",
+  home_hero_video: "",
   theme_primary: "",
   theme_secondary: "",
   theme_background: "",
@@ -318,6 +323,22 @@ export default function AdminSettingsPage() {
         </Labeled>
         <Labeled label="Open Graph image" hint="1200×630 recommended. Used on social shares.">
           <ImageUpload value={settings.og_image_url} onChange={(v) => update("og_image_url", v)} />
+        </Labeled>
+      </Section>
+
+      <Section title="Homepage hero" icon={Paintbrush}>
+        <Labeled label="Hero image" hint="Shown as a static background — also used as the video poster while loading.">
+          <ImageUpload value={settings.home_hero_image} onChange={(v) => update("home_hero_image", v)} />
+        </Labeled>
+        <Labeled
+          label="Hero video (optional)"
+          hint="Takes priority over the image. Autoplays muted + loops. Upload MP4/WebM or paste a YouTube/Vimeo URL."
+        >
+          <ImageUpload
+            value={settings.home_hero_video}
+            onChange={(v) => update("home_hero_video", v)}
+            accept="video/*"
+          />
         </Labeled>
       </Section>
 

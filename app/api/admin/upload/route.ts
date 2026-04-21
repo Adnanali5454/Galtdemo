@@ -30,13 +30,18 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No file uploaded" }, { status: 400 })
   }
 
-  // Basic guardrails
-  const maxBytes = 15 * 1024 * 1024 // 15MB
+  // Basic guardrails. Videos get a higher cap since 15MB won't cover even
+  // a short 1080p clip.
+  const isVideo = /^video\//.test(file.type || "")
+  const maxBytes = isVideo ? 100 * 1024 * 1024 : 15 * 1024 * 1024
   if (file.size > maxBytes) {
-    return NextResponse.json({ error: "File exceeds 15MB" }, { status: 413 })
+    return NextResponse.json(
+      { error: `File exceeds ${isVideo ? 100 : 15}MB` },
+      { status: 413 },
+    )
   }
   const contentType = file.type || "application/octet-stream"
-  if (!/^image\/|^application\/pdf$/.test(contentType)) {
+  if (!/^image\/|^video\/|^application\/pdf$/.test(contentType)) {
     return NextResponse.json(
       { error: `Unsupported type: ${contentType}` },
       { status: 415 },

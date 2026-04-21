@@ -12,6 +12,7 @@ import {
   Heading,
   Megaphone,
   Minus,
+  Video as VideoIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,10 +26,11 @@ const BLOCK_META: Record<
   BlockType,
   { label: string; icon: React.ComponentType<{ className?: string }>; description: string }
 > = {
-  hero: { label: "Hero", icon: Heading, description: "Large title + image banner" },
+  hero: { label: "Hero", icon: Heading, description: "Large title + image/video banner" },
   rich_text: { label: "Rich text", icon: Type, description: "Paragraphs, headings, lists" },
   image: { label: "Image", icon: ImageIcon, description: "Single centered image" },
   image_grid: { label: "Image grid", icon: Images, description: "Responsive gallery" },
+  video: { label: "Video", icon: VideoIcon, description: "MP4/WebM or YouTube/Vimeo embed" },
   cta: { label: "CTA", icon: Megaphone, description: "Heading + button call-to-action" },
   divider: { label: "Divider", icon: Minus, description: "Horizontal rule" },
 }
@@ -224,10 +226,17 @@ function BlockFields({
               onChange={(e) => onChange({ subheading: e.target.value })}
             />
           </Labeled>
-          <Labeled label="Image">
+          <Labeled label="Background image (also used as video poster)">
             <ImageUpload
               value={block.image}
               onChange={(v) => onChange({ image: v })}
+            />
+          </Labeled>
+          <Labeled label="Background video (optional — autoplays muted loop)">
+            <ImageUpload
+              value={block.video}
+              onChange={(v) => onChange({ video: v })}
+              accept="video/*"
             />
           </Labeled>
         </div>
@@ -298,6 +307,63 @@ function BlockFields({
         </div>
       )
 
+    case "video":
+      return (
+        <div className="space-y-3">
+          <Labeled label="Video source" >
+            <ImageUpload
+              value={block.src}
+              onChange={(v) => onChange({ src: v })}
+              accept="video/*"
+            />
+            <p className="text-xs text-muted-foreground mt-1">
+              Upload MP4/WebM, or click &ldquo;Paste URL&rdquo; for a YouTube / Vimeo link.
+            </p>
+          </Labeled>
+          <Labeled label="Caption (optional)">
+            <Input
+              value={block.caption || ""}
+              onChange={(e) => onChange({ caption: e.target.value })}
+            />
+          </Labeled>
+          <Labeled label="Poster image (shown before play)">
+            <ImageUpload
+              value={block.poster}
+              onChange={(v) => onChange({ poster: v })}
+            />
+          </Labeled>
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(block.autoplay)}
+                onChange={(e) => onChange({ autoplay: e.target.checked })}
+                className="h-4 w-4"
+              />
+              Autoplay
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(block.loop)}
+                onChange={(e) => onChange({ loop: e.target.checked })}
+                className="h-4 w-4"
+              />
+              Loop
+            </label>
+            <label className="inline-flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(block.muted)}
+                onChange={(e) => onChange({ muted: e.target.checked })}
+                className="h-4 w-4"
+              />
+              Muted
+            </label>
+          </div>
+        </div>
+      )
+
     case "cta":
       return (
         <div className="space-y-3">
@@ -353,13 +419,15 @@ function Labeled({ label, children }: { label: string; children: React.ReactNode
 function createBlock(type: BlockType): PageBlock {
   switch (type) {
     case "hero":
-      return { type: "hero", heading: "", subheading: "", image: "" }
+      return { type: "hero", heading: "", subheading: "", image: "", video: "" }
     case "rich_text":
       return { type: "rich_text", html: "" }
     case "image":
       return { type: "image", src: "", alt: "" }
     case "image_grid":
       return { type: "image_grid", images: [] }
+    case "video":
+      return { type: "video", src: "", caption: "", autoplay: false, loop: false, muted: true }
     case "cta":
       return { type: "cta", heading: "", body: "", button_text: "", button_url: "" }
     case "divider":

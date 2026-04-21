@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef, useState, type DragEvent } from "react"
-import { Loader2, Upload, Trash2, ChevronUp, ChevronDown } from "lucide-react"
+import { Loader2, Upload, Trash2, ChevronUp, ChevronDown, Play } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { isVideoUrl } from "@/lib/media"
 
 // Gallery uploader. Value is a JSON array of image URLs; items can be
 // reordered, removed, or added via drag-drop / file picker.
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button"
 export function MultiImageUpload({
   value,
   onChange,
-  accept = "image/*",
+  accept = "image/*,video/*",
 }: {
   value: string[] | null | undefined
   onChange: (next: string[]) => void
@@ -82,8 +83,24 @@ export function MultiImageUpload({
               key={`${src}-${i}`}
               className="relative rounded-lg overflow-hidden border border-border bg-muted group"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt="" className="aspect-square w-full object-cover" />
+              {isVideoUrl(src) ? (
+                <>
+                  <video
+                    src={src}
+                    className="aspect-square w-full object-cover"
+                    muted
+                    playsInline
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-10 h-10 rounded-full bg-black/60 flex items-center justify-center">
+                      <Play className="h-4 w-4 text-white fill-white" />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={src} alt="" className="aspect-square w-full object-cover" />
+              )}
               <div className="absolute inset-x-0 bottom-0 p-1 flex items-center justify-between gap-1 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
                 <div className="flex gap-1">
                   <button
@@ -144,7 +161,7 @@ export function MultiImageUpload({
         <div className="flex flex-col items-center gap-2">
           <Upload className="h-5 w-5 text-muted-foreground" />
           <div className="text-xs text-muted-foreground">
-            Drop images here to add to the gallery, or
+            Drop images or videos here, or
           </div>
           <Button
             type="button"
@@ -162,7 +179,7 @@ export function MultiImageUpload({
             ) : (
               <>
                 <Upload className="h-3 w-3" />
-                Choose images
+                Choose files
               </>
             )}
           </Button>

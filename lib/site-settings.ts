@@ -39,6 +39,7 @@ const KEYS = [
   "partner_louisville_kings_image",
   // Home page imagery
   "home_hero_image",
+  "home_hero_video",
   "home_about_image_1",
   "home_about_image_2",
   "home_about_image_3",

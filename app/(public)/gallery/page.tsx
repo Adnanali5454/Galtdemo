@@ -14,6 +14,8 @@ import {
 } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { cn } from "@/lib/utils"
+import { isVideoUrl } from "@/lib/media"
+import { Play } from "lucide-react"
 
 // Mock gallery data
 const mockGallery = [
@@ -189,17 +191,35 @@ export default function GalleryPage() {
                   )}
                   onClick={() => setSelectedImage(image.id)}
                 >
-                  <Image
-                    src={image.url}
-                    alt={image.alt_text || image.title || "Gallery image"}
-                    width={600}
-                    height={viewMode === "masonry" ? (index % 3 === 0 ? 800 : index % 2 === 0 ? 500 : 600) : 600}
-                    className={cn(
-                      "w-full object-cover transition-transform duration-500 group-hover:scale-110",
-                      viewMode === "grid" && "h-full"
-                    )}
-                  />
-                  
+                  {isVideoUrl(image.url) ? (
+                    <>
+                      <video
+                        src={image.url}
+                        className={cn(
+                          "w-full object-cover transition-transform duration-500 group-hover:scale-110",
+                          viewMode === "grid" ? "h-full aspect-square" : "aspect-[4/3]"
+                        )}
+                        muted
+                        playsInline
+                        preload="metadata"
+                      />
+                      <div className="absolute top-3 left-3 w-10 h-10 rounded-full bg-black/60 flex items-center justify-center pointer-events-none">
+                        <Play className="h-4 w-4 text-white fill-white" />
+                      </div>
+                    </>
+                  ) : (
+                    <Image
+                      src={image.url}
+                      alt={image.alt_text || image.title || "Gallery image"}
+                      width={600}
+                      height={viewMode === "masonry" ? (index % 3 === 0 ? 800 : index % 2 === 0 ? 500 : 600) : 600}
+                      className={cn(
+                        "w-full object-cover transition-transform duration-500 group-hover:scale-110",
+                        viewMode === "grid" && "h-full"
+                      )}
+                    />
+                  )}
+
                   {/* Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   
@@ -265,13 +285,23 @@ export default function GalleryPage() {
               className="relative max-w-5xl max-h-[80vh] mx-4"
               onClick={(e) => e.stopPropagation()}
             >
-              <Image
-                src={selectedImageData.url}
-                alt={selectedImageData.alt_text || selectedImageData.title || "Gallery image"}
-                width={1200}
-                height={800}
-                className="w-auto h-auto max-w-full max-h-[80vh] object-contain rounded-lg"
-              />
+              {isVideoUrl(selectedImageData.url) ? (
+                <video
+                  src={selectedImageData.url}
+                  className="w-auto h-auto max-w-full max-h-[80vh] object-contain rounded-lg"
+                  controls
+                  autoPlay
+                  playsInline
+                />
+              ) : (
+                <Image
+                  src={selectedImageData.url}
+                  alt={selectedImageData.alt_text || selectedImageData.title || "Gallery image"}
+                  width={1200}
+                  height={800}
+                  className="w-auto h-auto max-w-full max-h-[80vh] object-contain rounded-lg"
+                />
+              )}
               
               {/* Caption */}
               <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-background to-transparent rounded-b-lg">
