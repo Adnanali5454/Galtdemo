@@ -8,6 +8,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { ImageUpload } from "@/components/admin/image-upload"
 import type { EntityConfig, FieldDef } from "@/lib/admin/entity-configs"
 
 type Row = Record<string, unknown>
@@ -218,19 +219,8 @@ function renderInput(
         </label>
       )
     case "image_url":
-      return (
-        <div>
-          <Input type="url" value={str(value)} onChange={(e) => onChange(e.target.value)} />
-          {value ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={str(value)}
-              alt=""
-              className="mt-2 h-28 rounded object-cover bg-muted"
-            />
-          ) : null}
-        </div>
-      )
+      return <ImageUpload value={str(value)} onChange={(v) => onChange(v)} />
+
     case "json":
       return (
         <textarea

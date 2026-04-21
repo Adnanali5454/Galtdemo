@@ -7,6 +7,7 @@ import { Loader2, Save } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { ImageUpload } from "@/components/admin/image-upload"
 import { BlockEditor } from "@/components/admin/block-editor"
 import type { PageBlock } from "@/components/page-blocks/page-renderer"
 
@@ -89,12 +90,8 @@ export function PageEditForm({ page }: { page: PageRow }) {
           </Field>
         </div>
 
-        <Field label="Hero image URL" hint="Full URL. Upload widget coming in Phase 3.">
-          <Input value={heroImage} onChange={(e) => setHeroImage(e.target.value)} />
-          {heroImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={heroImage} alt="" className="mt-2 h-32 rounded object-cover bg-muted" />
-          ) : null}
+        <Field label="Hero image">
+          <ImageUpload value={heroImage} onChange={setHeroImage} />
         </Field>
 
         <Field

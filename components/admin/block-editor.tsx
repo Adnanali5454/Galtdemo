@@ -15,6 +15,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { ImageUpload } from "@/components/admin/image-upload"
 import type { PageBlock } from "@/components/page-blocks/page-renderer"
 
 type BlockType = PageBlock["type"]
@@ -222,19 +223,11 @@ function BlockFields({
               onChange={(e) => onChange({ subheading: e.target.value })}
             />
           </Labeled>
-          <Labeled label="Image URL">
-            <Input
-              value={block.image || ""}
-              onChange={(e) => onChange({ image: e.target.value })}
+          <Labeled label="Image">
+            <ImageUpload
+              value={block.image}
+              onChange={(v) => onChange({ image: v })}
             />
-            {block.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={block.image}
-                alt=""
-                className="mt-2 h-28 rounded object-cover bg-muted"
-              />
-            ) : null}
           </Labeled>
         </div>
       )
@@ -254,11 +247,8 @@ function BlockFields({
     case "image":
       return (
         <div className="space-y-3">
-          <Labeled label="Image URL">
-            <Input
-              value={block.src || ""}
-              onChange={(e) => onChange({ src: e.target.value })}
-            />
+          <Labeled label="Image">
+            <ImageUpload value={block.src} onChange={(v) => onChange({ src: v })} />
           </Labeled>
           <Labeled label="Alt text">
             <Input
@@ -266,14 +256,6 @@ function BlockFields({
               onChange={(e) => onChange({ alt: e.target.value })}
             />
           </Labeled>
-          {block.src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={block.src}
-              alt={block.alt || ""}
-              className="h-32 rounded object-cover bg-muted"
-            />
-          ) : null}
         </div>
       )
 
