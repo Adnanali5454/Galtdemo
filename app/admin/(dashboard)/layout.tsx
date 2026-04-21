@@ -23,12 +23,15 @@ import {
   Sparkles,
   MapPin,
   Users,
+  FileText,
+  HelpCircle,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const navigation = [
   { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
+  { name: "Pages", href: "/admin/pages", icon: FileText },
   { name: "Rooms", href: "/admin/rooms", icon: BedDouble },
   { name: "Dining", href: "/admin/dining", icon: UtensilsCrossed },
   { name: "Meetings", href: "/admin/meetings", icon: Calendar },
@@ -38,6 +41,7 @@ const navigation = [
   { name: "Offers", href: "/admin/offers", icon: Tag },
   { name: "Gallery", href: "/admin/gallery", icon: Image },
   { name: "Testimonials", href: "/admin/testimonials", icon: Star },
+  { name: "FAQs", href: "/admin/faqs", icon: HelpCircle },
   { name: "Site Settings", href: "/admin/settings", icon: Settings },
 ]
 
