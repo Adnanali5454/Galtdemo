@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
@@ -67,7 +67,7 @@ const mockRooms = [
 
 type BookingStep = "dates" | "rooms" | "guest" | "payment" | "confirmation"
 
-export default function BookingPage() {
+function BookingContent() {
   const searchParams = useSearchParams()
   const offerCode = searchParams.get("offer")
   
@@ -698,5 +698,13 @@ export default function BookingPage() {
         </div>
       </section>
     </main>
+  )
+}
+
+export default function BookingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <BookingContent />
+    </Suspense>
   )
 }
