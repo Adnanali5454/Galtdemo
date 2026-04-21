@@ -13,6 +13,7 @@ import {
   CreditCard,
   Palette,
   Sparkles,
+  Search,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -68,6 +69,17 @@ type Settings = {
   theme_font_sans: string
   theme_font_serif: string
   theme_radius: string
+  // SEO
+  seo_site_url: string
+  seo_default_title: string
+  seo_default_description: string
+  seo_default_og_image: string
+  seo_twitter_handle: string
+  seo_google_analytics_id: string
+  seo_google_tag_manager_id: string
+  seo_google_site_verification: string
+  seo_bing_site_verification: string
+  seo_robots_directive: string
   // AI
   ai_enabled: string
   ai_model: string
@@ -114,6 +126,16 @@ const DEFAULTS: Settings = {
   theme_font_sans: "",
   theme_font_serif: "",
   theme_radius: "",
+  seo_site_url: "",
+  seo_default_title: "",
+  seo_default_description: "",
+  seo_default_og_image: "",
+  seo_twitter_handle: "",
+  seo_google_analytics_id: "",
+  seo_google_tag_manager_id: "",
+  seo_google_site_verification: "",
+  seo_bing_site_verification: "",
+  seo_robots_directive: "all",
   ai_enabled: "true",
   ai_model: "openai/gpt-4o-mini",
   ai_system_prompt: "",
@@ -383,6 +405,115 @@ export default function AdminSettingsPage() {
             onChange={(e) => update("theme_radius", e.target.value)}
             placeholder="0.5"
           />
+        </Labeled>
+      </Section>
+
+      <Section title="SEO" icon={Search}>
+        <Labeled
+          label="Site URL"
+          hint="Full public URL like https://galthouse.com — used for canonical tags, OG URLs, and sitemap.xml."
+        >
+          <Input
+            value={settings.seo_site_url}
+            onChange={(e) => update("seo_site_url", e.target.value)}
+            placeholder="https://galthouse.com"
+          />
+        </Labeled>
+        <Row>
+          <Labeled
+            label="Default page title"
+            hint="Used when a page/row doesn't override. Falls back to hotel name + tagline."
+          >
+            <Input
+              value={settings.seo_default_title}
+              onChange={(e) => update("seo_default_title", e.target.value)}
+            />
+          </Labeled>
+          <Labeled
+            label="Twitter / X handle"
+            hint="Include the @. Used in twitter:site card meta."
+          >
+            <Input
+              value={settings.seo_twitter_handle}
+              onChange={(e) => update("seo_twitter_handle", e.target.value)}
+              placeholder="@thegalthouse"
+            />
+          </Labeled>
+        </Row>
+        <Labeled
+          label="Default meta description"
+          hint="Shown on search result snippets. 150–160 chars ideal."
+        >
+          <Textarea
+            rows={3}
+            value={settings.seo_default_description}
+            onChange={(e) => update("seo_default_description", e.target.value)}
+          />
+        </Labeled>
+        <Labeled
+          label="Default social-card image"
+          hint="1200×630. Shown on Facebook / Twitter / LinkedIn shares when a page has no override."
+        >
+          <ImageUpload
+            value={settings.seo_default_og_image}
+            onChange={(v) => update("seo_default_og_image", v)}
+          />
+        </Labeled>
+        <Row>
+          <Labeled
+            label="Google Analytics 4 ID"
+            hint="Starts with G-… Injected site-wide."
+          >
+            <Input
+              value={settings.seo_google_analytics_id}
+              onChange={(e) => update("seo_google_analytics_id", e.target.value)}
+              placeholder="G-XXXXXXXXXX"
+            />
+          </Labeled>
+          <Labeled
+            label="Google Tag Manager ID"
+            hint="Starts with GTM-… Loads alongside GA if both set."
+          >
+            <Input
+              value={settings.seo_google_tag_manager_id}
+              onChange={(e) => update("seo_google_tag_manager_id", e.target.value)}
+              placeholder="GTM-XXXXXXX"
+            />
+          </Labeled>
+        </Row>
+        <Row>
+          <Labeled
+            label="Google Search Console verification"
+            hint="The content value of the google-site-verification meta tag."
+          >
+            <Input
+              value={settings.seo_google_site_verification}
+              onChange={(e) => update("seo_google_site_verification", e.target.value)}
+            />
+          </Labeled>
+          <Labeled
+            label="Bing Webmaster verification"
+            hint="The content value of the msvalidate.01 meta tag."
+          >
+            <Input
+              value={settings.seo_bing_site_verification}
+              onChange={(e) => update("seo_bing_site_verification", e.target.value)}
+            />
+          </Labeled>
+        </Row>
+        <Labeled
+          label="Robots directive"
+          hint="Controls sitewide indexing. 'all' is production; 'noindex' / 'dev' blocks search engines."
+        >
+          <select
+            value={settings.seo_robots_directive || "all"}
+            onChange={(e) => update("seo_robots_directive", e.target.value)}
+            className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm"
+          >
+            <option value="all">all — index + follow (production)</option>
+            <option value="noindex">noindex — block search indexing</option>
+            <option value="dev">dev — disallow all crawlers (staging)</option>
+          </select>
         </Labeled>
       </Section>
 

@@ -60,6 +60,33 @@ const commonFlags: FieldDef[] = [
   },
 ]
 
+const seoFields: FieldDef[] = [
+  {
+    key: "seo_title",
+    label: "SEO title",
+    type: "text",
+    hint: "<title> tag override. 50–60 chars is ideal. Falls back to the row's name.",
+  },
+  {
+    key: "seo_description",
+    label: "SEO description",
+    type: "textarea",
+    hint: "<meta description>. 150–160 chars. Falls back to the summary.",
+  },
+  {
+    key: "og_image_url",
+    label: "Social card image",
+    type: "image_url",
+    hint: "1200×630 recommended. Used on Facebook/LinkedIn/Twitter shares.",
+  },
+  {
+    key: "no_index",
+    label: "Hide from search engines",
+    type: "checkbox",
+    hint: "Adds noindex meta tag. Use for drafts or internal-only pages.",
+  },
+]
+
 export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
   dining: {
     table: "dining_venues",
@@ -81,6 +108,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "hours", label: "Hours (JSON)", type: "json", hint: "e.g. {\"mon\":\"5pm-10pm\"}" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -103,6 +131,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "hours", label: "Hours (JSON)", type: "json" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -127,6 +156,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "booking_url", label: "Booking URL", type: "url" },
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -161,6 +191,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "booking_url", label: "Booking URL", type: "url" },
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -181,6 +212,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "stay_date", label: "Stay date", type: "date" },
       { key: "room_type", label: "Room type", type: "text" },
       { key: "avatar_url", label: "Avatar image", type: "image_url" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -221,6 +253,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "floor_plan_image", label: "Floor plan image", type: "image_url" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },
@@ -288,6 +321,7 @@ export const ENTITY_CONFIGS: Record<string, EntityConfig> = {
       { key: "venues", label: "Venues (JSON array)", type: "json" },
       { key: "featured_image", label: "Featured image", type: "image_url" },
       { key: "images", label: "Gallery", type: "images" },
+      ...seoFields,
       ...commonFlags,
     ],
   },

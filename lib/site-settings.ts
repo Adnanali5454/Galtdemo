@@ -58,6 +58,17 @@ const KEYS = [
   "theme_radius",
   // Documents
   "meetings_floor_plan_pdf",
+  // SEO
+  "seo_site_url",
+  "seo_default_title",
+  "seo_default_description",
+  "seo_default_og_image",
+  "seo_twitter_handle",
+  "seo_google_analytics_id",
+  "seo_google_tag_manager_id",
+  "seo_google_site_verification",
+  "seo_bing_site_verification",
+  "seo_robots_directive",
   // AI concierge
   "ai_enabled",
   "ai_model",
