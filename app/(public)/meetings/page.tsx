@@ -1,18 +1,20 @@
 import { createClient } from "@/lib/supabase/server"
 import { HeroSection } from "@/components/sections/hero-section"
 import { SectionHeader } from "@/components/sections/section-header"
-import { 
-  Users, 
-  Maximize2, 
-  Monitor, 
-  Wifi, 
+import { getSiteSettings } from "@/lib/site-settings"
+import {
+  Users,
+  Maximize2,
+  Monitor,
+  Wifi,
   Coffee,
   ChevronRight,
   Phone,
   Mail,
   Calendar,
   CheckCircle,
-  Building
+  Building,
+  FileDown,
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -30,8 +32,24 @@ async function getMeetingSpaces() {
     .select("*")
     .eq("is_published", true)
     .order("display_order")
-  
-  return spaces || defaultSpaces
+
+  return spaces && spaces.length > 0 ? spaces : defaultSpaces
+}
+
+function buildStats(
+  spaces: Array<{ square_feet?: number | null; capacity_max?: number | null }>,
+) {
+  const maxCap = spaces.reduce((m, s) => Math.max(m, s.capacity_max || 0), 0)
+  return [
+    // Marketing number. Summing rows would double-count combinable ballrooms.
+    { value: "130,000", label: "Sq Ft Total Space" },
+    { value: `${spaces.length}`, label: "Meeting Rooms" },
+    {
+      value: maxCap > 0 ? maxCap.toLocaleString("en-US") : "3,000",
+      label: "Max Capacity",
+    },
+    { value: "24/7", label: "Support Available" },
+  ]
 }
 
 const defaultSpaces = [
@@ -104,17 +122,12 @@ const eventTypes = [
   { icon: <Monitor className="h-6 w-6" />, title: "Hybrid Events", description: "Seamless virtual integration" },
 ]
 
-const stats = [
-  { value: "130,000", label: "Sq Ft Total Space" },
-  { value: "50+", label: "Meeting Rooms" },
-  { value: "3,000", label: "Max Capacity" },
-  { value: "24/7", label: "Support Available" },
-]
-
 export default async function MeetingsPage() {
-  const spaces = await getMeetingSpaces()
+  const [spaces, settings] = await Promise.all([getMeetingSpaces(), getSiteSettings()])
   const featuredSpaces = spaces.filter((s: typeof defaultSpaces[0]) => s.is_featured)
   const otherSpaces = spaces.filter((s: typeof defaultSpaces[0]) => !s.is_featured)
+  const stats = buildStats(spaces)
+  const floorPlanPdf = settings.meetings_floor_plan_pdf
 
   return (
     <main>
@@ -140,6 +153,17 @@ export default async function MeetingsPage() {
           >
             Request Proposal
           </Link>
+          {floorPlanPdf ? (
+            <a
+              href={floorPlanPdf}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-8 py-4 rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors font-medium backdrop-blur-sm inline-flex items-center gap-2"
+            >
+              <FileDown className="h-4 w-4" />
+              Floor Plans PDF
+            </a>
+          ) : null}
         </div>
       </HeroSection>
 

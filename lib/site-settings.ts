@@ -43,6 +43,8 @@ const KEYS = [
   "theme_font_sans",
   "theme_font_serif",
   "theme_radius",
+  // Documents
+  "meetings_floor_plan_pdf",
 ] as const
 
 export type SettingKey = (typeof KEYS)[number]
